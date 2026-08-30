@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Benchmark output lives inside each skill directory.
+**/.agent-skill/runs/
+
+# Third-party agent skills installed via `npx skills add` (e.g. strix).
+.agents/
+.claude/
+
+# strix lockfile from npx skills add
+skills-lock.json

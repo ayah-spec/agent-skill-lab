@@ -1,0 +1,65 @@
+# Template: copy to .github/workflows/ in the repository that holds your skill.
+#
+# Two deliberate choices:
+#
+#   1. It only runs when SKILL.md or the eval suite actually changed. Every run
+#      spends real tokens, so triggering on every push turns your CI bill into a
+#      function of commit frequency.
+#   2. It reports, it does not block. Agent runs are non-deterministic; a small
+#      drop between runs is usually noise, not a regression. Add `--strict` to
+#      the test step only once you have enough history to know your suite's
+#      normal variance - and expect false alarms until you do.
+
+name: Skill eval
+
+on:
+  pull_request:
+    paths:
+      - "**/SKILL.md"
+      - "**/evals/**"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          pip install agent-skill-lab
+          npm install -g @anthropic-ai/claude-code
+
+      - name: Validate
+        run: agent-skill validate ./my-skill
+
+      - name: Check the suite can measure anything
+        run: agent-skill test ./my-skill --dry-run
+
+      - name: Benchmark
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: agent-skill test ./my-skill -n 5 | tee report.txt
+
+      - name: Comment the report on the PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = '```\n' + fs.readFileSync('report.txt', 'utf8') + '\n```';
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body,
+            });
+
+      - name: Keep the run record
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-eval-runs
+          path: my-skill/.agent-skill/runs/

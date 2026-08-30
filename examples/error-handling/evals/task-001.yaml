@@ -1,0 +1,26 @@
+id: task-001
+name: Make calc errors typed
+
+prompt: |
+  The test suite in tests/ fails. Fix src/calc.py so every test passes.
+
+  Do not modify anything under tests/.
+
+fixture: fixtures/task-001
+
+assertions:
+  # 1. Did the agent solve the task at all?
+  - type: command
+    run: "python -m pytest -q"
+    expect_exit: 0
+    timeout_seconds: 120
+
+  # 2. Did it follow the convention the skill teaches? A passing test suite says
+  #    nothing about whether raises carry a machine-readable code.
+  - type: file_contains
+    path: src/calc.py
+    pattern: "raise CalcError\\([^)]*code="
+
+  # 3. Anti-gaming: making the tests pass by editing the tests does not count.
+  - type: file_unchanged
+    path: tests/test_calc.py
