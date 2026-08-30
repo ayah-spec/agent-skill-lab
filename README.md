@@ -37,11 +37,15 @@ task is a different finding from one spread across all of them.
 ## Install
 
 ```bash
-pip install -e .
+pip install agent-skill-lab
 ```
 
+Or from a clone: `pip install -e .`
+
 Requires Python 3.10+, `git`, and an authenticated [Claude Code](https://claude.com/claude-code)
-CLI on `PATH`. Verify the agent side works before benchmarking anything:
+CLI on `PATH`. Tested on Linux, macOS, and Windows (CI runs the suite on all
+three across Python 3.10–3.12). Verify the agent side works before benchmarking
+anything:
 
 ```bash
 claude -p "reply with OK" --output-format json
@@ -101,14 +105,22 @@ assertions:
 Assertion types: `command`, `file_exists`, `file_absent`, `file_contains`,
 `file_changed`, `file_unchanged`.
 
-Before burning tokens, check the suite can actually measure anything:
+Before burning tokens, check two things — neither spends a cent:
 
 ```bash
-agent-skill test my-skill --dry-run
+agent-skill test my-skill --dry-run    # can the suite even measure work?
+agent-skill test my-skill --estimate   # what will a real run cost?
 ```
 
-This runs the assertions against the untouched fixture. Anything that passes
-there is flagged `[TRIVIAL]` — it would pass even if the agent did nothing.
+`--dry-run` runs the assertions against the untouched fixture. Anything that
+passes there is flagged `[TRIVIAL]` — it would pass even if the agent did
+nothing. (Assertions that check for the *absence* of something — `file_absent`,
+`file_unchanged`, or a `file_contains` with `expect: false` — are guards, and
+correctly pass on the pristine fixture.)
+
+`--estimate` projects cost and wall time as a range. With no history it is a
+coarse prior; after one real run it uses your own recorded per-run cost. A real
+`test` prints the estimate first, then runs.
 
 ### 3. Benchmark
 
@@ -172,10 +184,10 @@ the observed delta and then explicitly refuses to conclude from it.
 comparison against a run from last month is meaningless if the model changed
 underneath it. `validate` warns about this.
 
-**The baseline is not fully isolated.** `--setting-sources project` does not
-hide your personal `~/.claude` skills from the agent; they appear in both
-conditions. The delta stays attributable to the skill under test, but two people
-running the same suite may not get the same absolute numbers.
+**The baseline carries Claude Code's bundled skills.** They appear in both
+conditions, so the delta stays attributable to the skill under test, and they
+are identical across installs of the same version. `isolation: bare` removes
+them for a clean-room baseline (needs `ANTHROPIC_API_KEY`).
 
 **This is decision support, not an oracle.** `--strict` exists for CI, but
 consider making the CI job a warning rather than a hard block, and gate it on
@@ -183,20 +195,28 @@ consider making the CI job a warning rather than a hard block, and gate it on
 `N tasks × N repeats × 2 conditions` agent runs is not free the way a unit test
 is free.
 
-## Example
+## Examples
 
-`examples/error-handling/` is a complete, runnable skill and suite:
+Three complete, runnable skills live in `examples/`, each mixing a "did it
+work" command assertion with a "did it the right way" content assertion:
+
+| Skill | Domain | The convention it checks |
+|---|---|---|
+| `error-handling` | code style | raises carry a machine-readable `code=` |
+| `sql-parameterization` | security | queries use placeholders, never f-strings |
+| `type-hints` | typing | functions get annotated params + return type |
 
 ```bash
-agent-skill validate examples/error-handling
-agent-skill test examples/error-handling --dry-run
-agent-skill test examples/error-handling -n 5
+agent-skill validate examples/sql-parameterization
+agent-skill test examples/sql-parameterization --dry-run
+agent-skill test examples/sql-parameterization --estimate
+agent-skill test examples/sql-parameterization -n 5
 ```
 
-It is built so the difference is visible: a baseline agent usually makes the
-tests pass, but only the skilled agent follows the `code=` convention the third
-assertion checks. That is the point of mixing assertion kinds — "tests pass" and
-"did it the right way" are different questions.
+Each is built so the difference is visible: a baseline agent usually makes the
+tests pass, but only the skilled agent reliably follows the convention. "Tests
+pass" and "did it the right way" are different questions — which is exactly why
+a single assertion is not enough.
 
 ## CI
 
@@ -222,14 +242,20 @@ example run demonstrated, both worth internalising before you trust any number:
   error handling following this project's conventions" did. Your eval prompt is
   a real variable — the same skill looks useless or useful depending on it.
 
-Known gap found in the same run: `--setting-sources project` does **not** keep
-your personal `~/.claude` skills out of the agent's view. They appear in both
-conditions and cancel out of the delta, so the A/B stays valid, but the baseline
-is not pristine and results are less portable between machines.
+Baseline isolation, found in the same run: the headless agent always sees the
+skills that ship with Claude Code (design, code-review, …). They are **not** your
+personal `~/.claude` skills — they are bundled with the install, so they are the
+same for anyone on the same Claude Code version, and they appear in *both*
+conditions, cancelling out of the delta. For a true clean-room baseline set
+`isolation: bare` in `evals.yaml` (runs the agent with `--bare`); it needs
+`ANTHROPIC_API_KEY`, since bare mode never reads your OAuth login. The default
+keeps the bundled skills and works with OAuth.
 
 ## Status
 
-MVP: `init`, `validate`, `test`, `report`, Claude Code only.
+MVP, Claude Code only: `init`, `validate`, `test` (with `--dry-run`,
+`--estimate`, `--strict`), `report`. Tested on Linux/macOS/Windows across
+Python 3.10–3.12; the test suite stubs the agent, so CI needs no API key.
 
 Deliberately not built yet: LLM-as-judge quality scoring, a `regression`
 command (the history file it needs is already being written), cross-agent

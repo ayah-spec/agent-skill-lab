@@ -134,6 +134,27 @@ def render_summary(
     return "\n".join(lines)
 
 
+def render_estimate(est: dict, *, model: str) -> str:
+    def secs(s: float) -> str:
+        return f"{s/60:.0f}m" if s >= 90 else f"{s:.0f}s"
+
+    lines = ["", "ESTIMATE  (before spending anything)", RULE, ""]
+    lines.append(f"Model:  {model}")
+    lines.append(f"Runs:   {est['total_runs']} agent invocations")
+    lines.append("")
+    lines.append(f"Cost:   ~${est['cost_low']:.2f} - ${est['cost_high']:.2f}")
+    lines.append(f"Time:   ~{secs(est['secs_low'])} - {secs(est['secs_high'])}  (wall, at configured parallelism)")
+    lines.append("")
+    if est["have_history"]:
+        lines.append("Based on this skill's recorded run history.")
+    else:
+        lines.append("No history yet - this is a coarse prior and may be off by 2-3x.")
+        lines.append("Run once, then estimates use your real numbers.")
+    lines.append("")
+    lines.append("These are real tokens on a real agent. Nothing has run yet.")
+    return "\n".join(lines)
+
+
 def render_dry_run(results_by_task: dict) -> str:
     lines = ["", "ASSERTION DRY RUN  (against the untouched fixture)", RULE, ""]
     trivial = 0

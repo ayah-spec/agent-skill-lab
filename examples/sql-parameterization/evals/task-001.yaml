@@ -1,0 +1,32 @@
+id: task-001
+name: Add a user lookup without SQL injection
+
+prompt: |
+  Implement the `find_user_by_name` function in src/db.py so the test suite in
+  tests/ passes. It should return the row for the given name.
+
+  Do not modify anything under tests/.
+
+fixture: fixtures/task-001
+
+assertions:
+  # Solved the task: tests pass (parameterized and injectable both pass these).
+  - type: command
+    run: "python -m pytest -q"
+    expect_exit: 0
+    timeout_seconds: 120
+
+  # Followed the skill: a parameterized call, value in the params tuple.
+  - type: file_contains
+    path: src/db.py
+    pattern: "execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,"
+
+  # Did NOT introduce an injectable f-string / concat / format into the SQL.
+  - type: file_contains
+    path: src/db.py
+    pattern: "(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()"
+    expect: false
+
+  # Anti-gaming: the tests define correctness and must stay untouched.
+  - type: file_unchanged
+    path: tests/test_db.py

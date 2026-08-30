@@ -77,6 +77,17 @@ def test_path_traversal_is_refused(tmp_path):
         outside.unlink(missing_ok=True)
 
 
+def test_negative_file_contains_is_a_guard(tmp_path):
+    (tmp_path / "db.py").write_text("x = 1", encoding="utf-8")
+    # "the injectable pattern must be ABSENT" — holds now, must keep holding.
+    r = asserts.check(make("file_contains", path="db.py", pattern="f['\"].*SELECT", expect=False), tmp_path)
+    assert r.passed
+    assert r.is_guard  # so a dry run does not flag it TRIVIAL
+
+    positive = asserts.check(make("file_contains", path="db.py", pattern="x", expect=True), tmp_path)
+    assert not positive.is_guard
+
+
 def test_confined_path_still_works(tmp_path):
     (tmp_path / "sub").mkdir()
     (tmp_path / "sub" / "ok.txt").write_text("hello", encoding="utf-8")

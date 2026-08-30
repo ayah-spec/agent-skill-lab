@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import __version__, reporter, scaffold, storage
 from .config import ConfigError, load_skill, load_suite
-from .runner import AgentError, dry_run, run_suite
+from .runner import AgentError, check_agent_ready, dry_run, estimate, run_suite
 from .scoring import Summary, summarise
 from .validator import validate
 
@@ -58,6 +58,18 @@ def cmd_test(args: argparse.Namespace) -> int:
     if args.dry_run:
         _out(reporter.render_dry_run(dry_run(suite)))
         return 0
+
+    if args.estimate:
+        _out(reporter.render_estimate(estimate(suite), model=suite.agent.model))
+        return 0
+
+    not_ready = check_agent_ready(suite.agent)
+    if not_ready:
+        _out(f"CANNOT RUN: {not_ready}")
+        return 2
+
+    est = estimate(suite)
+    _out(reporter.render_estimate(est, model=suite.agent.model))
 
     total = len(suite.tasks) * suite.repeats * 2
     _out(f"Skill:  {suite.skill.name}  ({suite.skill.fingerprint()})")
@@ -167,6 +179,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--dry-run",
         action="store_true",
         help="check assertions against the pristine fixture without spawning an agent",
+    )
+    test.add_argument(
+        "--estimate",
+        action="store_true",
+        help="project cost and time, then exit without spawning an agent",
     )
     test.add_argument("--keep-workspace", action="store_true", help="do not delete run workspaces")
     test.add_argument("--strict", action="store_true", help="exit 1 unless success improved conclusively")

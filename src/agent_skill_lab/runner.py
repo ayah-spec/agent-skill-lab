@@ -127,8 +127,23 @@ def build_command(prompt: str, agent: AgentConfig) -> list[str]:
         agent.setting_sources,
         "--dangerously-skip-permissions",
     ]
+    if agent.is_bare:
+        # Clean-room baseline: no bundled/plugin skills, no CLAUDE.md discovery.
+        # The skill under test is still injected as a project skill in the
+        # with-skill workspace, and resolves the same way in bare mode.
+        cmd.append("--bare")
     cmd.extend(agent.extra_args)
     return cmd
+
+
+def check_agent_ready(agent: AgentConfig) -> str | None:
+    """Return a human-readable reason the agent cannot run, or None if it can."""
+    if agent.is_bare and not (os.environ.get("ANTHROPIC_API_KEY") or "").strip():
+        return (
+            "isolation: bare requires ANTHROPIC_API_KEY (bare mode never reads "
+            "your OAuth login). Set the key, or use isolation: default."
+        )
+    return None
 
 
 def _parse_agent_json(stdout: str) -> dict:
@@ -233,6 +248,53 @@ def execute_run(
     finally:
         if not keep_workspace:
             _force_remove(workdir)
+
+
+def estimate(suite: Suite) -> dict:
+    """Project cost and time before spending anything.
+
+    Uses this skill's own recorded history when available, since token use is
+    task-specific; otherwise falls back to a coarse per-run prior. Always a
+    range, never a single number - the point is to prevent bill surprises, not
+    to be precise.
+    """
+    from . import storage
+
+    total_runs = len(suite.tasks) * suite.repeats * 2
+
+    # Prefer this skill's own recorded per-run cost/time. Older history lines
+    # predate those fields, so scan back for the most recent that has them.
+    prior_cost_per_run = None
+    prior_secs_per_run = None
+    for entry in reversed(storage.load_history(suite.skill.dir)):
+        if entry.get("cost_per_run") is not None:
+            prior_cost_per_run = entry["cost_per_run"]
+            prior_secs_per_run = entry.get("secs_per_run")
+            break
+    have_history = prior_cost_per_run is not None
+
+    # With history, band tightly around the recorded mean; without it, a coarse
+    # prior for one agentic coding turn (rarely free, rarely a few dollars).
+    if have_history:
+        low_cost = prior_cost_per_run * 0.7 * total_runs
+        high_cost = prior_cost_per_run * 1.5 * total_runs
+    else:
+        low_cost = 0.05 * total_runs
+        high_cost = 0.40 * total_runs
+
+    concurrency = max(1, suite.parallel)
+    per_run_secs = prior_secs_per_run or 60
+    low_secs = per_run_secs * 0.6 * total_runs / concurrency
+    high_secs = per_run_secs * 1.5 * total_runs / concurrency
+
+    return {
+        "total_runs": total_runs,
+        "have_history": have_history,
+        "cost_low": low_cost,
+        "cost_high": high_cost,
+        "secs_low": low_secs,
+        "secs_high": high_secs,
+    }
 
 
 def dry_run(suite: Suite) -> dict[str, list[asserts.AssertionResult]]:

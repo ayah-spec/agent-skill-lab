@@ -16,3 +16,6 @@ venv/
 
 # strix lockfile from npx skills add
 skills-lock.json
+
+# build artifacts
+dist/

@@ -35,9 +35,11 @@ agent:
   # invalidates every comparison against an older run.
   model: sonnet
   timeout_seconds: 600
-  # Which Claude Code setting sources to load. "project" keeps your personal
-  # ~/.claude skills out of the baseline condition.
   setting_sources: project
+  # "default" keeps Claude Code's bundled skills (they appear in both conditions
+  # and cancel out). "bare" runs with --bare for a clean-room baseline with no
+  # bundled skills; requires ANTHROPIC_API_KEY.
+  isolation: default
 
 run:
   # Runs per condition, per task. Below 5 the numbers are noise; 10+ before you

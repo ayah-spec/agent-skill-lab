@@ -30,10 +30,11 @@ class AssertionResult:
     required: bool
     detail: str = ""
     kind: str = ""
+    guard: bool = False
 
     @property
     def is_guard(self) -> bool:
-        return self.kind in GUARD_TYPES
+        return self.guard
 
 
 def _confine(workdir: Path, rel: str) -> Path | None:
@@ -74,8 +75,16 @@ def check(assertion: Assertion, workdir: Path, *, timeout: int = 300) -> Asserti
     kind = assertion.type
     label = assertion.label()
 
+    # A guard asserts that something stays absent: file_absent, file_unchanged,
+    # or a file_contains looking for a bad pattern (expect: false). All of these
+    # legitimately hold on the pristine fixture, so a dry run must not call them
+    # trivial.
+    is_guard = kind in GUARD_TYPES or (kind == "file_contains" and not spec.get("expect", True))
+
     def result(passed: bool, detail: str = "") -> AssertionResult:
-        return AssertionResult(label, passed, assertion.weight, assertion.required, detail, kind)
+        return AssertionResult(
+            label, passed, assertion.weight, assertion.required, detail, kind, is_guard
+        )
 
     if kind == "command":
         command = spec.get("run")

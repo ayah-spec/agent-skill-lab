@@ -1,0 +1,25 @@
+name: Release to PyPI
+
+# Publishes on a version tag (e.g. v0.1.0). Uses PyPI Trusted Publishing
+# (OIDC) — configure the publisher at pypi.org first; no token secret needed.
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write   # for trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build
+        run: |
+          pip install build
+          python -m build
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1

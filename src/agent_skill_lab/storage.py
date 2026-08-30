@@ -8,6 +8,7 @@ regression check reads to know what normal variance looks like.
 from __future__ import annotations
 
 import json
+import statistics
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -52,6 +53,12 @@ def save_run(
     path = target / f"{stamp}-{fingerprint}.json"
     path.write_text(json.dumps(record, indent=2), encoding="utf-8")
 
+    # Mean cost/time per single run, across both conditions: what an estimate
+    # actually needs (recorded cost beats guessing dollars from token counts,
+    # which are dominated by cheap cache reads).
+    cost_per_run = statistics.fmean([r.cost_usd for r in results]) if results else 0.0
+    secs_per_run = statistics.fmean([r.duration_ms for r in results]) / 1000 if results else 0.0
+
     line = {
         "timestamp": stamp,
         "fingerprint": fingerprint,
@@ -62,6 +69,8 @@ def save_run(
         "with_success": summary.with_skill.get("success"),
         "without_tokens": summary.without.get("tokens"),
         "with_tokens": summary.with_skill.get("tokens"),
+        "cost_per_run": cost_per_run,
+        "secs_per_run": secs_per_run,
         "run_file": path.name,
     }
     with history_path(skill_dir).open("a", encoding="utf-8") as handle:

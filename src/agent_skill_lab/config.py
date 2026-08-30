@@ -95,6 +95,11 @@ class AgentConfig:
     model: str = "sonnet"
     timeout_seconds: int = 600
     setting_sources: str = "project"
+    # "default": the agent keeps whatever skills the Claude Code install bundles
+    #   (they appear in both conditions, so they cancel out of the delta).
+    # "bare": run with --bare for a clean-room baseline with no bundled/plugin
+    #   skills. Requires ANTHROPIC_API_KEY, since --bare never reads OAuth.
+    isolation: str = "default"
     extra_args: list[str] = field(default_factory=list)
 
     @property
@@ -102,6 +107,10 @@ class AgentConfig:
         # A pinned id looks like claude-sonnet-4-5-20250929; aliases are bare
         # words such as "sonnet" or "opus" and float across model releases.
         return bool(re.search(r"\d{6,}", self.model))
+
+    @property
+    def is_bare(self) -> bool:
+        return self.isolation == "bare"
 
 
 @dataclass
@@ -210,6 +219,7 @@ def load_suite(
         model=str(model or agent_cfg.get("model", "sonnet")),
         timeout_seconds=int(agent_cfg.get("timeout_seconds", 600)),
         setting_sources=str(agent_cfg.get("setting_sources", "project")),
+        isolation=str(agent_cfg.get("isolation", "default")),
         extra_args=list(agent_cfg.get("extra_args") or []),
     )
 

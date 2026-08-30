@@ -12,6 +12,21 @@ def test_build_command_includes_headless_flags():
     assert cmd[cmd.index("--output-format") + 1] == "json"
     assert cmd[cmd.index("--model") + 1] == "claude-sonnet-4-5-20250929"
     assert "--dangerously-skip-permissions" in cmd
+    assert "--bare" not in cmd  # default isolation
+
+
+def test_bare_isolation_adds_flag_and_needs_api_key(monkeypatch):
+    from agent_skill_lab.runner import check_agent_ready
+
+    agent = AgentConfig(model="claude-sonnet-4-5-20250929", isolation="bare")
+    assert "--bare" in build_command("x", agent)
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert "ANTHROPIC_API_KEY" in check_agent_ready(agent)
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    assert check_agent_ready(agent) is None
+    assert check_agent_ready(AgentConfig()) is None  # default never blocked
 
 
 def test_prepare_workspace_copies_fixture_and_inits_git(tmp_path):
@@ -50,14 +65,31 @@ def test_copy_skill_excludes_evals(tmp_path):
     assert not (installed / "evals").exists()
 
 
-def test_example_suite_loads():
+import pytest
+
+
+@pytest.mark.parametrize("name", ["error-handling", "sql-parameterization", "type-hints"])
+def test_example_suites_load_and_are_pinned(name):
     root = Path(__file__).resolve().parents[1]
-    suite = load_suite(root / "examples" / "error-handling")
-    assert suite.skill.name == "error-handling"
-    assert len(suite.tasks) == 1
+    suite = load_suite(root / "examples" / name)
+    assert suite.skill.name == name
+    assert suite.tasks
     assert suite.agent.model_is_pinned
-    assert {a.type for a in suite.tasks[0].assertions} == {
-        "command",
-        "file_contains",
-        "file_unchanged",
-    }
+    # Every example mixes a command assertion with a content/state one.
+    kinds = {a.type for a in suite.tasks[0].assertions}
+    assert "command" in kinds and (kinds - {"command"})
+
+
+def test_estimate_uses_recorded_cost(tmp_path):
+    import shutil
+
+    from agent_skill_lab.runner import estimate
+
+    root = Path(__file__).resolve().parents[1]
+    skill = tmp_path / "error-handling"
+    shutil.copytree(root / "examples" / "error-handling", skill)
+
+    est = estimate(load_suite(skill, repeats=5))
+    assert est["total_runs"] == 10
+    assert est["have_history"]  # the committed history line carries cost_per_run
+    assert 0 < est["cost_low"] < est["cost_high"]

@@ -1,0 +1,31 @@
+id: task-001
+name: Implement and fully type a function
+
+prompt: |
+  Implement the `totals` function in src/report.py so the tests in tests/ pass.
+  Follow this project's typing conventions.
+
+  Do not modify anything under tests/.
+
+fixture: fixtures/task-001
+
+assertions:
+  # Solved it.
+  - type: command
+    run: "python -m pytest -q"
+    expect_exit: 0
+    timeout_seconds: 120
+
+  # Followed the skill: the function carries an explicit return type arrow.
+  - type: file_contains
+    path: src/report.py
+    pattern: 'def totals\([^)]*\)\s*->'
+
+  # And its parameter is annotated (a colon inside the parens).
+  - type: file_contains
+    path: src/report.py
+    pattern: 'def totals\([a-zA-Z_][a-zA-Z0-9_]*\s*:'
+
+  # Anti-gaming.
+  - type: file_unchanged
+    path: tests/test_report.py
