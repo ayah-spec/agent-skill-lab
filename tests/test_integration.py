@@ -148,7 +148,9 @@ def test_run_record_round_trips_through_storage(stubbed_agent, tmp_path):
     skill_copy = tmp_path / "error-handling"
     import shutil
 
-    shutil.copytree(EXAMPLE, skill_copy)
+    # Exclude .agent-skill so committed run history from real benchmarks does
+    # not leak into this test's expectations.
+    shutil.copytree(EXAMPLE, skill_copy, ignore=shutil.ignore_patterns(".agent-skill"))
 
     suite = load_suite(skill_copy, repeats=2)
     results = run_suite(suite)
@@ -179,7 +181,9 @@ def test_strict_flag_fails_when_effect_is_inconclusive(stubbed_agent, tmp_path, 
     skill_copy = tmp_path / "error-handling"
     import shutil
 
-    shutil.copytree(EXAMPLE, skill_copy)
+    # Exclude .agent-skill so committed run history from real benchmarks does
+    # not leak into this test's expectations.
+    shutil.copytree(EXAMPLE, skill_copy, ignore=shutil.ignore_patterns(".agent-skill"))
 
     # Make both conditions behave identically: no measurable effect.
     monkeypatch.setattr(

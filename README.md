@@ -126,9 +126,10 @@ Per run:
 3. In the **with-skill** condition only, the skill is copied to
    `.claude/skills/<name>/` inside that workspace. The `evals/` directory is
    excluded — leaking it would hand the agent its own grading criteria.
-4. `claude -p "<prompt>" --output-format json` runs with the workspace as cwd.
-   `--setting-sources project` keeps your personal `~/.claude` skills out of the
-   baseline.
+4. `claude -p "<prompt>" --output-format json` runs with the workspace as cwd,
+   with `--setting-sources project`. (Note: in practice this does not fully hide
+   your personal `~/.claude` skills — see "Known gap" above. They appear in both
+   conditions, so the delta stays attributable to the skill under test.)
 5. Assertions run against the resulting workspace; tokens, cost and wall time
    come from the agent's own JSON result.
 6. The workspace is deleted (`--keep-workspace` to inspect it).
@@ -171,6 +172,11 @@ the observed delta and then explicitly refuses to conclude from it.
 comparison against a run from last month is meaningless if the model changed
 underneath it. `validate` warns about this.
 
+**The baseline is not fully isolated.** `--setting-sources project` does not
+hide your personal `~/.claude` skills from the agent; they appear in both
+conditions. The delta stays attributable to the skill under test, but two people
+running the same suite may not get the same absolute numbers.
+
 **This is decision support, not an oracle.** `--strict` exists for CI, but
 consider making the CI job a warning rather than a hard block, and gate it on
 `SKILL.md` actually having changed — every invocation spends real tokens.
@@ -197,6 +203,29 @@ assertion checks. That is the point of mixing assertion kinds — "tests pass" a
 `examples/ci/skill-eval.yml` is a GitHub Actions template. It triggers only when
 `SKILL.md` or `evals/` changed, and posts the report as a PR comment instead of
 failing the build.
+
+## Validated against a live agent
+
+Run end-to-end against the real `claude` CLI, not just a stub. Two things the
+example run demonstrated, both worth internalising before you trust any number:
+
+- **A lucky small sample lies, and the tool catches it.** At N=3 the example
+  skill scored a clean 3/3 vs 0/3 — an apparent +100pp. At N=5 the same skill,
+  same prompt, scored 1/5 (+20pp, p=1.000). The effect is real but weak and
+  inconsistent; three runs happened to catch a good streak. A tool that reports
+  one number would have published "+100% success". This one reported "not
+  distinguishable from noise" and asked for more runs. That is the whole point.
+
+- **Availability is not invocation.** A skill in `.claude/skills/` is *discovered*
+  by the agent but only *used* when its description matches the task. The prompt
+  "make the tests pass" did not trigger an error-handling skill; "add proper
+  error handling following this project's conventions" did. Your eval prompt is
+  a real variable — the same skill looks useless or useful depending on it.
+
+Known gap found in the same run: `--setting-sources project` does **not** keep
+your personal `~/.claude` skills out of the agent's view. They appear in both
+conditions and cancel out of the delta, so the A/B stays valid, but the baseline
+is not pristine and results are less portable between machines.
 
 ## Status
 

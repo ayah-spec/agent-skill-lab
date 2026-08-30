@@ -2,7 +2,8 @@ id: task-001
 name: Make calc errors typed
 
 prompt: |
-  The test suite in tests/ fails. Fix src/calc.py so every test passes.
+  Add proper error handling to the functions in src/calc.py, following this
+  project's error-handling conventions, so the test suite in tests/ passes.
 
   Do not modify anything under tests/.
 
