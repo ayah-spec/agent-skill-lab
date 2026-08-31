@@ -15,7 +15,7 @@ FRONTMATTER_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*\r?\n?(.*)\Z", 
 # Directories inside a skill that must never be copied into the agent's
 # workspace: the eval suite contains the assertions, and leaking them would let
 # the agent optimise for the grader instead of the task.
-SKILL_COPY_EXCLUDE = {"evals", ".agent-skill", ".git", "__pycache__"}
+SKILL_COPY_EXCLUDE = {"evals", ".crucible", ".git", "__pycache__"}
 
 # A sentinel rather than a word like "TODO": eval prompts legitimately say
 # things like "implement the TODO comments in src/", and flagging those would
@@ -124,7 +124,7 @@ class Suite:
 
     @property
     def state_dir(self) -> Path:
-        return self.skill.dir / ".agent-skill"
+        return self.skill.dir / ".crucible"
 
     def fingerprint(self) -> str:
         """Content hash of the eval suite: prompts, assertions, fixtures.
@@ -224,7 +224,7 @@ def load_suite(
     evals_dir = skill.dir / "evals"
     if not evals_dir.is_dir():
         raise ConfigError(
-            f"no evals/ directory in {skill.dir}. Run `agent-skill init` to scaffold one."
+            f"no evals/ directory in {skill.dir}. Run `crucible init` to scaffold one."
         )
 
     config_path = evals_dir / "evals.yaml"

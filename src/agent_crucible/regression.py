@@ -85,7 +85,7 @@ def compare(
     files = _run_files(skill_dir)
     if not files:
         raise RegressionError(
-            f"no recorded runs in {storage.runs_dir(skill_dir)}. Run `agent-skill test` first."
+            f"no recorded runs in {storage.runs_dir(skill_dir)}. Run `crucible test` first."
         )
 
     current = Path(current) if current else files[-1]
@@ -93,7 +93,7 @@ def compare(
     if baseline is None:
         raise RegressionError(
             "only one run on record; nothing to compare against. "
-            "Run `agent-skill test` again after changing the skill."
+            "Run `crucible test` again after changing the skill."
         )
 
     base_rec, cur_rec = _load(baseline), _load(current)

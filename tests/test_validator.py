@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from agent_skill_lab.config import parse_frontmatter
-from agent_skill_lab.validator import referenced_paths, validate_skill
+from agent_crucible.config import parse_frontmatter
+from agent_crucible.validator import referenced_paths, validate_skill
 
 
 def write_skill(tmp_path: Path, body: str) -> Path:

@@ -1,7 +1,7 @@
 import subprocess
 
-from agent_skill_lab import assertions as asserts
-from agent_skill_lab.config import Assertion
+from agent_crucible import assertions as asserts
+from agent_crucible.config import Assertion
 
 
 def make(kind: str, **spec) -> Assertion:

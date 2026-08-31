@@ -17,7 +17,7 @@ from .scoring import Summary
 
 
 def state_dir(skill_dir: Path) -> Path:
-    return Path(skill_dir) / ".agent-skill"
+    return Path(skill_dir) / ".crucible"
 
 
 def runs_dir(skill_dir: Path) -> Path:

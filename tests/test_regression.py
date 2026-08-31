@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from agent_skill_lab import regression, storage
+from agent_crucible import regression, storage
 
 
 def write_run(skill_dir: Path, stamp: str, fingerprint: str, with_successes: list[bool]) -> Path:

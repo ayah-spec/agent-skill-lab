@@ -1,4 +1,4 @@
-"""`agent-skill init` - creates a skill plus a runnable eval suite skeleton.
+"""`crucible init` - creates a skill plus a runnable eval suite skeleton.
 
 The generated files carry a REPLACE-ME sentinel: `validate` fails while it is
 still there, so nobody benchmarks a skill against a placeholder eval and
@@ -71,7 +71,7 @@ assertions:
     pattern: "REPLACE-ME-expected-content"
 """
 
-TRIGGERS_YAML = """# Trigger cases for `agent-skill trigger`: does the skill fire when it should,
+TRIGGERS_YAML = """# Trigger cases for `crucible trigger`: does the skill fire when it should,
 # and stay quiet otherwise? Each case is one real agent run; detection is
 # deterministic (the Skill tool either appeared in the stream or it did not).
 cases:
@@ -94,7 +94,7 @@ Keep it small: only the files the task and its assertions actually need.
 
 GITIGNORE = """# Benchmark output. Commit runs/ if you want reviewable history;
 # ignore it if runs are noisy or expensive.
-.agent-skill/runs/
+.crucible/runs/
 """
 
 

@@ -1,4 +1,4 @@
-"""Command line entry point: agent-skill {init,validate,test,report,regression}."""
+"""Command line entry point: crucible {init,validate,test,report,regression}."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def cmd_init(args: argparse.Namespace) -> int:
         _out(line)
     _out()
     _out("Next: fill in SKILL.md, then replace the TODOs in evals/task-001.yaml.")
-    _out("`agent-skill validate` fails while placeholders remain - that is on purpose.")
+    _out("`crucible validate` fails while placeholders remain - that is on purpose.")
     return 0
 
 
@@ -127,7 +127,7 @@ def cmd_report(args: argparse.Namespace) -> int:
     skill_dir = Path(args.path)
     record = storage.latest_run(skill_dir)
     if record is None:
-        _out(f"No recorded runs in {storage.runs_dir(skill_dir)}. Run `agent-skill test` first.")
+        _out(f"No recorded runs in {storage.runs_dir(skill_dir)}. Run `crucible test` first.")
         return 1
 
     summary = Summary(**{**record["summary"], "deltas": {}})
@@ -227,10 +227,10 @@ def cmd_trigger(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="agent-skill",
+        prog="crucible",
         description="Reproducible A/B testing for Agent Skills.",
     )
-    parser.add_argument("--version", action="version", version=f"agent-skill-lab {__version__}")
+    parser.add_argument("--version", action="version", version=f"agent-crucible {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     init = subparsers.add_parser("init", help="scaffold a skill and eval suite")

@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from agent_skill_lab import trigger
-from agent_skill_lab.config import ConfigError
-from agent_skill_lab.runner import detect_skill_invocation
+from agent_crucible import trigger
+from agent_crucible.config import ConfigError
+from agent_crucible.runner import detect_skill_invocation
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "stream_skill_invoked.jsonl"
 

@@ -1,4 +1,4 @@
-# Agent Skill Lab
+# Agent Crucible
 
 Reproducible A/B testing for Agent Skills.
 
@@ -41,7 +41,7 @@ task is a different finding from one spread across all of them.
 ## Install
 
 ```bash
-pip install agent-skill-lab
+pip install agent-crucible
 ```
 
 Or from a clone: `pip install -e .`
@@ -61,11 +61,11 @@ shells out to that same command.
 ## Use
 
 ```bash
-agent-skill init my-skill        # scaffold SKILL.md + evals/
-agent-skill validate my-skill    # static checks, no tokens spent
-agent-skill test my-skill        # the A/B benchmark
-agent-skill report my-skill      # re-render the last run
-agent-skill regression my-skill  # did the latest run drop below the baseline?
+crucible init my-skill        # scaffold SKILL.md + evals/
+crucible validate my-skill    # static checks, no tokens spent
+crucible test my-skill        # the A/B benchmark
+crucible report my-skill      # re-render the last run
+crucible regression my-skill  # did the latest run drop below the baseline?
 ```
 
 ### 1. Validate
@@ -113,8 +113,8 @@ Assertion types: `command`, `file_exists`, `file_absent`, `file_contains`,
 Before burning tokens, check two things — neither spends a cent:
 
 ```bash
-agent-skill test my-skill --dry-run    # can the suite even measure work?
-agent-skill test my-skill --estimate   # what will a real run cost?
+crucible test my-skill --dry-run    # can the suite even measure work?
+crucible test my-skill --estimate   # what will a real run cost?
 ```
 
 `--dry-run` runs the assertions against the untouched fixture. Anything that
@@ -130,7 +130,7 @@ coarse prior; after one real run it uses your own recorded per-run cost. A real
 ### 3. Benchmark
 
 ```bash
-agent-skill test my-skill -n 10
+crucible test my-skill -n 10
 ```
 
 ## How it works
@@ -151,8 +151,8 @@ Per run:
    come from the agent's own JSON result.
 6. The workspace is deleted (`--keep-workspace` to inspect it).
 
-Results land in `<skill>/.agent-skill/runs/*.json`, with one summary line per
-invocation appended to `<skill>/.agent-skill/history.jsonl`.
+Results land in `<skill>/.crucible/runs/*.json`, with one summary line per
+invocation appended to `<skill>/.crucible/history.jsonl`.
 
 ## Design decisions worth knowing
 
@@ -214,10 +214,10 @@ carrying trigger cases:
 | `negative-control` | — | **deliberately irrelevant** to task success |
 
 ```bash
-agent-skill validate examples/sql-parameterization
-agent-skill test examples/sql-parameterization --dry-run
-agent-skill test examples/sql-parameterization --estimate
-agent-skill test examples/sql-parameterization -n 5
+crucible validate examples/sql-parameterization
+crucible test examples/sql-parameterization --dry-run
+crucible test examples/sql-parameterization --estimate
+crucible test examples/sql-parameterization -n 5
 ```
 
 Each positive example is built so the difference is visible: a baseline agent
@@ -270,7 +270,7 @@ earlier baseline — by default the most recent run whose skill content differs,
 it answers "did my last edit make the skill worse?"
 
 ```bash
-agent-skill regression my-skill
+crucible regression my-skill
 ```
 
 ```
@@ -287,8 +287,8 @@ It exits `1` **only** on a conclusive drop, so a CI gate blocks a genuine
 regression without failing on the dice:
 
 ```yaml
-- run: agent-skill test ./my-skill -n 10
-- run: agent-skill regression ./my-skill   # exit 1 blocks the merge
+- run: crucible test ./my-skill -n 10
+- run: crucible regression ./my-skill   # exit 1 blocks the merge
 ```
 
 ### 5. Trigger evaluation
@@ -306,7 +306,7 @@ cases:
 ```
 
 ```bash
-agent-skill trigger my-skill
+crucible trigger my-skill
 ```
 
 ```
@@ -351,13 +351,13 @@ truth, including "no effect" or "costs more than it helps."
 
 ## Reproducibility
 
-Every `test` writes a full run record to `.agent-skill/runs/*.json` — not just
+Every `test` writes a full run record to `.crucible/runs/*.json` — not just
 the summary, but every per-run outcome, and an `environment` block capturing what
 the numbers depend on: tool version, agent (`claude`) version, model, OS,
 Python version, and separate fingerprints for the **skill** and the **eval
 suite**. The suite fingerprint exists because a result can flip when you reword a
 prompt without touching `SKILL.md`; comparing across a changed suite fingerprint
-is comparing two different experiments. `agent-skill report` prints the
+is comparing two different experiments. `crucible report` prints the
 environment block so a reader knows the conditions.
 
 ## Limitations

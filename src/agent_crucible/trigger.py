@@ -99,7 +99,7 @@ def load_cases(evals_dir: Path) -> list[TriggerCase]:
     path = evals_dir / "triggers.yaml"
     if not path.is_file():
         raise ConfigError(
-            f"no triggers.yaml in {evals_dir}. Add trigger cases to use `agent-skill trigger`."
+            f"no triggers.yaml in {evals_dir}. Add trigger cases to use `crucible trigger`."
         )
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -133,7 +133,7 @@ def run(
     parallel: int = 2,
     on_event: Callable[[str], None] = lambda _m: None,
 ) -> TriggerReport:
-    workroot = Path(tempfile.mkdtemp(prefix="agent-skill-trigger-"))
+    workroot = Path(tempfile.mkdtemp(prefix="crucible-trigger-"))
     # One workspace with the skill installed; every case is read-only w.r.t. it.
     workdir = workroot / "ws"
     workdir.mkdir(parents=True)

@@ -15,11 +15,11 @@ from pathlib import Path
 
 import pytest
 
-from agent_skill_lab import reporter, storage
-from agent_skill_lab.cli import main
-from agent_skill_lab.config import load_suite
-from agent_skill_lab.runner import run_suite
-from agent_skill_lab.scoring import summarise
+from agent_crucible import reporter, storage
+from agent_crucible.cli import main
+from agent_crucible.config import load_suite
+from agent_crucible.runner import run_suite
+from agent_crucible.scoring import summarise
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "error-handling"
 
@@ -115,7 +115,7 @@ def stubbed_agent(tmp_path, monkeypatch):
     def fake_build_command(prompt, agent):
         return [sys.executable, str(script)]
 
-    monkeypatch.setattr("agent_skill_lab.runner.build_command", fake_build_command)
+    monkeypatch.setattr("agent_crucible.runner.build_command", fake_build_command)
     return script
 
 
@@ -140,7 +140,7 @@ def test_full_pipeline_detects_the_skill_effect(stubbed_agent, tmp_path, capsys)
     assert summary.deltas["tokens"].improved
 
     rendered = reporter.render_summary(summary, skill_name="error-handling", model="stub")
-    assert "AGENT SKILL REPORT" in rendered
+    assert "CRUCIBLE REPORT" in rendered
     assert "Skill improves task success" in rendered
 
 
@@ -148,9 +148,9 @@ def test_run_record_round_trips_through_storage(stubbed_agent, tmp_path):
     skill_copy = tmp_path / "error-handling"
     import shutil
 
-    # Exclude .agent-skill so committed run history from real benchmarks does
+    # Exclude .crucible so committed run history from real benchmarks does
     # not leak into this test's expectations.
-    shutil.copytree(EXAMPLE, skill_copy, ignore=shutil.ignore_patterns(".agent-skill"))
+    shutil.copytree(EXAMPLE, skill_copy, ignore=shutil.ignore_patterns(".crucible"))
 
     suite = load_suite(skill_copy, repeats=2)
     results = run_suite(suite)
@@ -173,7 +173,7 @@ def test_run_record_round_trips_through_storage(stubbed_agent, tmp_path):
     history = storage.load_history(skill_copy)
     assert len(history) == 1
 
-    # `agent-skill report` must be able to rebuild the dataclasses from disk.
+    # `crucible report` must be able to rebuild the dataclasses from disk.
     assert main(["report", str(skill_copy)]) == 0
 
 
@@ -181,12 +181,12 @@ def test_strict_flag_fails_when_effect_is_inconclusive(stubbed_agent, tmp_path, 
     skill_copy = tmp_path / "error-handling"
     import shutil
 
-    # Exclude .agent-skill so committed run history from real benchmarks does
+    # Exclude .crucible so committed run history from real benchmarks does
     # not leak into this test's expectations.
-    shutil.copytree(EXAMPLE, skill_copy, ignore=shutil.ignore_patterns(".agent-skill"))
+    shutil.copytree(EXAMPLE, skill_copy, ignore=shutil.ignore_patterns(".crucible"))
 
     # Make both conditions behave identically: no measurable effect.
     monkeypatch.setattr(
-        "agent_skill_lab.runner._copy_skill", lambda skill, dest_root: None
+        "agent_crucible.runner._copy_skill", lambda skill, dest_root: None
     )
     assert main(["test", str(skill_copy), "-n", "3", "--strict", "--quiet"]) == 1

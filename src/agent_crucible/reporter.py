@@ -64,7 +64,7 @@ def render_summary(
     model: str,
     fingerprint: str = "",
 ) -> str:
-    lines = ["", "AGENT SKILL REPORT", RULE, ""]
+    lines = ["", "CRUCIBLE REPORT", RULE, ""]
     lines.append(f"Skill:  {skill_name}" + (f"  ({fingerprint})" if fingerprint else ""))
     lines.append(f"Agent:  Claude Code / {model}")
     lines.append(

@@ -27,7 +27,7 @@ attacker-controlled input.
   prints a warning naming every task that contains a command assertion.
 
   **Mitigation:** read a downloaded skill's `evals/*.yaml` before
-  `agent-skill test`, exactly as you would read a `Makefile` or `conftest.py`
+  `crucible test`, exactly as you would read a `Makefile` or `conftest.py`
   before running it. For untrusted skills, run inside a container or VM.
 
 - **The agent itself runs with `--dangerously-skip-permissions`** inside the

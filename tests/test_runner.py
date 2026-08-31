@@ -1,8 +1,8 @@
 import subprocess
 from pathlib import Path
 
-from agent_skill_lab.config import AgentConfig, Skill, Task, load_suite
-from agent_skill_lab.runner import _copy_skill, build_command, prepare_workspace
+from agent_crucible.config import AgentConfig, Skill, Task, load_suite
+from agent_crucible.runner import _copy_skill, build_command, prepare_workspace
 
 
 def test_build_command_includes_headless_flags():
@@ -16,7 +16,7 @@ def test_build_command_includes_headless_flags():
 
 
 def test_bare_isolation_adds_flag_and_needs_api_key(monkeypatch):
-    from agent_skill_lab.runner import check_agent_ready
+    from agent_crucible.runner import check_agent_ready
 
     agent = AgentConfig(model="claude-sonnet-4-5-20250929", isolation="bare")
     assert "--bare" in build_command("x", agent)
@@ -83,7 +83,7 @@ def test_example_suites_load_and_are_pinned(name):
 def test_estimate_uses_recorded_cost(tmp_path):
     import shutil
 
-    from agent_skill_lab.runner import estimate
+    from agent_crucible.runner import estimate
 
     root = Path(__file__).resolve().parents[1]
     skill = tmp_path / "error-handling"

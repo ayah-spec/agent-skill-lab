@@ -1,7 +1,7 @@
 import pytest
 
-from agent_skill_lab.runner import RunResult
-from agent_skill_lab.scoring import (
+from agent_crucible.runner import RunResult
+from agent_crucible.scoring import (
     bootstrap_delta_ci,
     confidence_label,
     fisher_exact,

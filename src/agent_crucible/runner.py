@@ -97,8 +97,8 @@ def prepare_workspace(task: Task, workdir: Path) -> None:
         shutil.copytree(task.fixture, workdir, dirs_exist_ok=True)
 
     _git(workdir, "init", "-q")
-    _git(workdir, "config", "user.email", "lab@agent-skill.local")
-    _git(workdir, "config", "user.name", "agent-skill-lab")
+    _git(workdir, "config", "user.email", "lab@crucible.local")
+    _git(workdir, "config", "user.name", "agent-crucible")
     _git(workdir, "add", "-A")
     _git(workdir, "commit", "-q", "-m", "fixture", "--allow-empty")
 
@@ -375,7 +375,7 @@ def dry_run(suite: Suite) -> dict[str, list[asserts.AssertionResult]]:
     would pass even if the agent did nothing at all.
     """
     out: dict[str, list[asserts.AssertionResult]] = {}
-    workroot = Path(tempfile.mkdtemp(prefix="agent-skill-dry-"))
+    workroot = Path(tempfile.mkdtemp(prefix="crucible-dry-"))
     try:
         for task in suite.tasks:
             workdir = workroot / task.id
@@ -399,7 +399,7 @@ def run_suite(
         for with_skill in (False, True)
     ]
 
-    workroot = Path(tempfile.mkdtemp(prefix="agent-skill-"))
+    workroot = Path(tempfile.mkdtemp(prefix="crucible-"))
     results: list[RunResult] = []
     done = 0
 

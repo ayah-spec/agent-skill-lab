@@ -7,17 +7,17 @@ only pass is not a benchmark.
 ## How to reproduce
 
 ```bash
-pip install agent-skill-lab
-git clone https://github.com/ayah-spec/agent-skill-lab
-cd agent-skill-lab
-agent-skill test examples/error-handling -n 10
-agent-skill test examples/negative-control -n 5
+pip install agent-crucible
+git clone https://github.com/ayah-spec/agent-crucible
+cd agent-crucible
+crucible test examples/error-handling -n 10
+crucible test examples/negative-control -n 5
 ```
 
 Each run copies the task fixture into a throwaway git repo, runs the agent once
 without the skill and once with it installed to `.claude/skills/`, then checks
 the result with deterministic assertions. Raw per-run records for every number
-below are committed under each skill's `.agent-skill/runs/`.
+below are committed under each skill's `.crucible/runs/`.
 
 ## Conditions
 
@@ -90,7 +90,7 @@ dominated by cheap cache reads, so per-run cost is the more meaningful figure.)
 
 ## Trigger evaluation — and an honest surprise
 
-`agent-skill trigger` detects whether the agent invoked the **`Skill` tool** for
+`crucible trigger` detects whether the agent invoked the **`Skill` tool** for
 a skill. Run against these three convention skills, the result was the same each
 time:
 

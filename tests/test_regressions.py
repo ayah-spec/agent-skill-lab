@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agent_skill_lab.config import looks_like_placeholder
-from agent_skill_lab.reporter import render_summary
-from agent_skill_lab.runner import RunResult, _force_remove
-from agent_skill_lab.scoring import summarise
-from agent_skill_lab.validator import linked_paths, mentioned_paths, validate_skill
+from agent_crucible.config import looks_like_placeholder
+from agent_crucible.reporter import render_summary
+from agent_crucible.runner import RunResult, _force_remove
+from agent_crucible.scoring import summarise
+from agent_crucible.validator import linked_paths, mentioned_paths, validate_skill
 
 
 def write_skill(tmp_path: Path, body: str) -> Path:
@@ -90,7 +90,7 @@ def test_agent_binary_resolves_a_cmd_shim(tmp_path, monkeypatch):
     import os
     import sys
 
-    from agent_skill_lab.runner import resolve_agent_binary
+    from agent_crucible.runner import resolve_agent_binary
 
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -109,7 +109,7 @@ def test_agent_binary_resolves_a_cmd_shim(tmp_path, monkeypatch):
 
 def test_agent_binary_falls_back_to_bare_name_when_absent(monkeypatch):
     monkeypatch.setenv("PATH", "")
-    from agent_skill_lab.runner import resolve_agent_binary
+    from agent_crucible.runner import resolve_agent_binary
 
     assert resolve_agent_binary("definitely-not-installed") == "definitely-not-installed"
 

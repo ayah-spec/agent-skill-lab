@@ -30,27 +30,27 @@ jobs:
 
       - name: Install
         run: |
-          pip install agent-skill-lab
+          pip install agent-crucible
           npm install -g @anthropic-ai/claude-code
 
       - name: Validate
-        run: agent-skill validate ./my-skill
+        run: crucible validate ./my-skill
 
       - name: Check the suite can measure anything
-        run: agent-skill test ./my-skill --dry-run
+        run: crucible test ./my-skill --dry-run
 
       - name: Benchmark
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: agent-skill test ./my-skill -n 5 | tee report.txt
+        run: crucible test ./my-skill -n 5 | tee report.txt
 
       # Blocks the merge only on a statistically conclusive drop in with-skill
       # success versus the committed baseline run — not on run-to-run noise.
-      # Commit a blessed run file under my-skill/.agent-skill/runs/ as the
+      # Commit a blessed run file under my-skill/.crucible/runs/ as the
       # baseline (the runs/ dir is gitignored by default; force-add the one you
       # bless with `git add -f`).
       - name: Regression gate
-        run: agent-skill regression ./my-skill
+        run: crucible regression ./my-skill
 
       - name: Comment the report on the PR
         if: always()
@@ -70,4 +70,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: skill-eval-runs
-          path: my-skill/.agent-skill/runs/
+          path: my-skill/.crucible/runs/

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agent_skill_lab import environment
-from agent_skill_lab.config import load_suite
+from agent_crucible import environment
+from agent_crucible.config import load_suite
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "error-handling"
 
@@ -35,7 +35,7 @@ def test_suite_fingerprint_changes_when_a_prompt_changes(tmp_path):
     import shutil
 
     a = tmp_path / "a"
-    shutil.copytree(EXAMPLE, a, ignore=shutil.ignore_patterns(".agent-skill"))
+    shutil.copytree(EXAMPLE, a, ignore=shutil.ignore_patterns(".crucible"))
     before = load_suite(a).fingerprint()
 
     task = a / "evals" / "task-001.yaml"
