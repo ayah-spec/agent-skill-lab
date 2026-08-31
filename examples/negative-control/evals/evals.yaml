@@ -1,0 +1,9 @@
+version: 1
+agent:
+  provider: claude-code
+  model: claude-sonnet-4-5-20250929
+  timeout_seconds: 600
+  setting_sources: project
+run:
+  repeats: 5
+  parallel: 2

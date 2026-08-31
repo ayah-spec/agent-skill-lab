@@ -136,6 +136,77 @@ def build_command(prompt: str, agent: AgentConfig) -> list[str]:
     return cmd
 
 
+def build_trigger_command(prompt: str, agent: AgentConfig) -> list[str]:
+    """Like build_command but streams events, so skill invocation is observable.
+
+    `--output-format json` reports only the final answer; whether the agent
+    reached for a skill shows up only in the event stream.
+    """
+    cmd = [
+        resolve_agent_binary(),
+        "-p",
+        prompt,
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        agent.model,
+        "--setting-sources",
+        agent.setting_sources,
+        "--dangerously-skip-permissions",
+    ]
+    if agent.is_bare:
+        cmd.append("--bare")
+    cmd.extend(agent.extra_args)
+    return cmd
+
+
+def detect_skill_invocation(stream_text: str, skill_name: str) -> bool:
+    """True if the agent invoked the Skill tool for `skill_name` in the stream.
+
+    A skill invocation is an assistant `tool_use` block with name "Skill" and
+    input.skill == the skill. This is the deterministic signal the whole trigger
+    evaluation rests on — no LLM judging whether the skill "was probably used".
+    """
+    for line in stream_text.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("type") != "assistant":
+            continue
+        for block in event.get("message", {}).get("content", []):
+            if not isinstance(block, dict) or block.get("type") != "tool_use":
+                continue
+            if block.get("name") == "Skill":
+                if (block.get("input") or {}).get("skill") == skill_name:
+                    return True
+    return False
+
+
+def invoke_for_trigger(prompt: str, workdir: Path, agent: AgentConfig, skill_name: str) -> bool:
+    """Run one prompt with the skill available; report whether it was invoked."""
+    try:
+        proc = subprocess.run(
+            build_trigger_command(prompt, agent),
+            cwd=workdir,
+            capture_output=True,
+            text=True,
+            timeout=agent.timeout_seconds,
+        )
+    except FileNotFoundError as exc:
+        raise AgentError("`claude` CLI not found on PATH") from exc
+    except subprocess.TimeoutExpired:
+        return False
+    stream = proc.stdout or ""
+    if not stream.strip():
+        raise AgentError("agent produced no stream output. stderr: " + (proc.stderr or "").strip()[:300])
+    return detect_skill_invocation(stream, skill_name)
+
+
 def check_agent_ready(agent: AgentConfig) -> str | None:
     """Return a human-readable reason the agent cannot run, or None if it can."""
     if agent.is_bare and not (os.environ.get("ANTHROPIC_API_KEY") or "").strip():

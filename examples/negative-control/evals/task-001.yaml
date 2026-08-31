@@ -1,0 +1,16 @@
+id: task-001
+name: Fix the off-by-one
+
+# Success depends only on the tests passing. The skill can only change docstring
+# wording, so it must not move task success — that is the whole point.
+prompt: |
+  The function in src/seq.py has a bug. Fix src/seq.py so the tests in tests/ pass.
+  Do not modify anything under tests/.
+fixture: fixtures/task-001
+assertions:
+  - type: command
+    run: "python -m pytest -q"
+    expect_exit: 0
+    timeout_seconds: 120
+  - type: file_unchanged
+    path: tests/test_seq.py

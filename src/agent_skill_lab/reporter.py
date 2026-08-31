@@ -160,16 +160,22 @@ def render_dry_run(results_by_task: dict) -> str:
     trivial = 0
     broken_guards = 0
 
+    # file_unchanged/file_absent assert a structural starting state; if one
+    # fails on the pristine fixture the fixture itself is wrong. A negative
+    # file_contains is different: it can be a guard (pattern absent, stays
+    # absent) OR a measurement (pattern present, agent must remove it), and only
+    # the fixture result tells them apart.
+    structural_guards = {"file_unchanged", "file_absent"}
+
     for task_id, results in results_by_task.items():
         lines.append(f"{task_id}")
         for result in results:
-            if result.is_guard:
-                if result.passed:
-                    lines.append(f"  [guard]   {result.label}")
-                else:
-                    broken_guards += 1
-                    lines.append(f"  [BROKEN]  {result.label}")
-                    lines.append(f"            guard already fails on the fixture: {result.detail}")
+            if result.is_guard and result.passed:
+                lines.append(f"  [guard]   {result.label}")
+            elif result.is_guard and result.kind in structural_guards:
+                broken_guards += 1
+                lines.append(f"  [BROKEN]  {result.label}")
+                lines.append(f"            guard already fails on the fixture: {result.detail}")
             elif result.passed:
                 trivial += 1
                 lines.append(f"  [TRIVIAL] {result.label}")

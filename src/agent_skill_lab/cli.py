@@ -184,6 +184,43 @@ def cmd_regression(args: argparse.Namespace) -> int:
     return 1 if result.is_regression else 0
 
 
+def cmd_trigger(args: argparse.Namespace) -> int:
+    from . import trigger
+
+    skill_dir = Path(args.path)
+    try:
+        suite = load_suite(skill_dir, model=args.model)
+        cases = trigger.load_cases(suite.evals_dir)
+    except ConfigError as exc:
+        _out(f"CONFIG ERROR: {exc}")
+        return 1
+
+    ready = check_agent_ready(suite.agent)
+    if ready:
+        _out(f"AGENT NOT READY: {ready}")
+        return 2
+
+    _out(f"Skill:  {suite.skill.name}")
+    _out(f"Model:  {suite.agent.model}")
+    _out(f"Plan:   {len(cases)} trigger case(s), 1 agent run each. Spends real tokens.")
+    _out()
+    try:
+        report = trigger.run(suite.skill, cases, suite.agent, parallel=suite.parallel, on_event=_out)
+    except AgentError as exc:
+        _out(f"\nAGENT ERROR: {exc}")
+        return 2
+    except KeyboardInterrupt:
+        _out("\nAborted.")
+        return 130
+
+    _out(trigger.render(suite.skill.name, report))
+
+    if args.strict and (report.fp or report.fn):
+        _out("--strict: trigger evaluation had false positives or false negatives.")
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agent-skill",
@@ -235,6 +272,15 @@ def build_parser() -> argparse.ArgumentParser:
     reg.add_argument("--baseline", help="baseline run JSON (default: newest earlier run with different skill content)")
     reg.add_argument("--current", help="current run JSON (default: newest run)")
     reg.set_defaults(func=cmd_regression)
+
+    trig = subparsers.add_parser(
+        "trigger",
+        help="measure whether the skill fires when it should (needs evals/triggers.yaml)",
+    )
+    trig.add_argument("path", nargs="?", default=".", help="skill directory")
+    trig.add_argument("--model", help="override the model from evals.yaml")
+    trig.add_argument("--strict", action="store_true", help="exit 1 on any false positive or false negative")
+    trig.set_defaults(func=cmd_trigger)
 
     return parser
 

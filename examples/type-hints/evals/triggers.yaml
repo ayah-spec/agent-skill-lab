@@ -1,0 +1,12 @@
+cases:
+  - id: should-fire-annotate
+    prompt: "Add type hints to the functions in src/report.py."
+    should_trigger: true
+
+  - id: should-fire-new-function
+    prompt: "Write a new function in src/report.py that sums a list of numbers."
+    should_trigger: true
+
+  - id: quiet-unrelated
+    prompt: "What does the word 'idempotent' mean?"
+    should_trigger: false

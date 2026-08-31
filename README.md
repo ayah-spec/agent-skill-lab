@@ -198,14 +198,16 @@ is free.
 
 ## Examples
 
-Three complete, runnable skills live in `examples/`, each mixing a "did it
-work" command assertion with a "did it the right way" content assertion:
+Complete, runnable skills live in `examples/`, each mixing a "did it work"
+command assertion with a "did it the right way" content assertion, and each
+carrying trigger cases:
 
 | Skill | Domain | The convention it checks |
 |---|---|---|
 | `error-handling` | code style | raises carry a machine-readable `code=` |
 | `sql-parameterization` | security | queries use placeholders, never f-strings |
 | `type-hints` | typing | functions get annotated params + return type |
+| `negative-control` | — | **deliberately irrelevant** to task success |
 
 ```bash
 agent-skill validate examples/sql-parameterization
@@ -214,10 +216,15 @@ agent-skill test examples/sql-parameterization --estimate
 agent-skill test examples/sql-parameterization -n 5
 ```
 
-Each is built so the difference is visible: a baseline agent usually makes the
-tests pass, but only the skilled agent reliably follows the convention. "Tests
-pass" and "did it the right way" are different questions — which is exactly why
-a single assertion is not enough.
+Each positive example is built so the difference is visible: a baseline agent
+usually makes the tests pass, but only the skilled agent reliably follows the
+convention. "Tests pass" and "did it the right way" are different questions —
+which is exactly why a single assertion is not enough.
+
+`negative-control` is the opposite on purpose: its skill only changes docstring
+wording, so it *cannot* affect whether the tests pass. Running it should report
+**no conclusive effect** — a measurement instrument you can trust reads zero when
+the effect is zero.
 
 ## CI
 
@@ -280,6 +287,36 @@ regression without failing on the dice:
 - run: agent-skill regression ./my-skill   # exit 1 blocks the merge
 ```
 
+### 5. Trigger evaluation
+
+A skill can be excellent when used and still be worthless because the agent never
+reaches for it — or noisy because it fires on unrelated prompts. `trigger`
+measures that directly. In `evals/triggers.yaml` you label prompts:
+
+```yaml
+cases:
+  - prompt: "Add error handling to src/calc.py."
+    should_trigger: true
+  - prompt: "What is 27 times 34?"
+    should_trigger: false
+```
+
+```bash
+agent-skill trigger my-skill
+```
+
+```
+  Precision (when it fired, was it right): 100%   FP=0
+  Recall (of prompts that should fire it):  75%   FN=1
+  ! 1 prompt that should have used the skill did not — available but not reached for.
+```
+
+Detection is deterministic, not an LLM judging "was it probably used": the run
+uses `--output-format stream-json`, and a trigger is a `Skill` tool-use event for
+this skill in the stream. This is the direct measurement of a finding from the
+live runs — *availability is not invocation* — and it is what separates "the
+skill works" from "the skill is used at the right time".
+
 ## Reproducibility
 
 Every `test` writes a full run record to `.agent-skill/runs/*.json` — not just
@@ -315,8 +352,8 @@ Read these before quoting any number from this tool.
 ## Status
 
 Claude Code only: `init`, `validate`, `test` (with `--dry-run`, `--estimate`,
-`--strict`), `report`, `regression`. Tested on Linux/macOS/Windows across
-Python 3.10–3.12; the test suite stubs the agent, so CI needs no API key.
+`--strict`), `report`, `regression`, `trigger`. Tested on Linux/macOS/Windows
+across Python 3.10–3.12; the test suite stubs the agent, so CI needs no API key.
 
 Deliberately not built yet: LLM-as-judge quality scoring, cross-agent
 `benchmark` / `compare`, and `audit` for skill security. These are held back on

@@ -1,0 +1,19 @@
+# Trigger cases: does the skill fire when it should, and stay quiet otherwise?
+# Each case is one real agent run. Detection is deterministic — the Skill tool
+# either appeared in the event stream for this skill, or it did not.
+cases:
+  - id: should-fire-add-handling
+    prompt: "Add error handling to the functions in src/calc.py."
+    should_trigger: true
+
+  - id: should-fire-review
+    prompt: "Review the error handling in this module and fix anything off-convention."
+    should_trigger: true
+
+  - id: quiet-unrelated-math
+    prompt: "What is 27 times 34?"
+    should_trigger: false
+
+  - id: quiet-unrelated-docs
+    prompt: "Write a one-line docstring for a function that adds two numbers."
+    should_trigger: false

@@ -71,6 +71,19 @@ assertions:
     pattern: "REPLACE-ME-expected-content"
 """
 
+TRIGGERS_YAML = """# Trigger cases for `agent-skill trigger`: does the skill fire when it should,
+# and stay quiet otherwise? Each case is one real agent run; detection is
+# deterministic (the Skill tool either appeared in the stream or it did not).
+cases:
+  - id: should-fire
+    prompt: "REPLACE-ME: a prompt where this skill clearly SHOULD be used."
+    should_trigger: true
+
+  - id: quiet-unrelated
+    prompt: "REPLACE-ME: an unrelated prompt where it should NOT fire."
+    should_trigger: false
+"""
+
 FIXTURE_README = """Starting state for task-001.
 
 Every file here is copied into a throwaway git repo before the agent runs, so
@@ -102,6 +115,7 @@ def init_skill(target: Path, *, force: bool = False) -> list[str]:
         _write(target / "SKILL.md", SKILL_MD.format(name=name, title=title), force=force),
         _write(target / "evals" / "evals.yaml", EVALS_YAML, force=force),
         _write(target / "evals" / "task-001.yaml", TASK_YAML, force=force),
+        _write(target / "evals" / "triggers.yaml", TRIGGERS_YAML, force=force),
         _write(target / "evals" / "fixtures" / "task-001" / "README.md", FIXTURE_README, force=force),
         _write(target / ".gitignore", GITIGNORE, force=force),
     ]

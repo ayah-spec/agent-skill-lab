@@ -1,0 +1,12 @@
+cases:
+  - id: should-fire-write-query
+    prompt: "Add a function to src/db.py that looks up a user row by email."
+    should_trigger: true
+
+  - id: should-fire-review
+    prompt: "Review src/db.py for SQL injection and fix anything unsafe."
+    should_trigger: true
+
+  - id: quiet-unrelated
+    prompt: "Rename the variable `conn` to `connection` in src/db.py."
+    should_trigger: false
