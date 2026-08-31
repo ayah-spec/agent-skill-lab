@@ -57,10 +57,11 @@ shells out to that same command.
 ## Use
 
 ```bash
-agent-skill init my-skill      # scaffold SKILL.md + evals/
-agent-skill validate my-skill  # static checks, no tokens spent
-agent-skill test my-skill      # the A/B benchmark
-agent-skill report my-skill    # re-render the last run
+agent-skill init my-skill        # scaffold SKILL.md + evals/
+agent-skill validate my-skill    # static checks, no tokens spent
+agent-skill test my-skill        # the A/B benchmark
+agent-skill report my-skill      # re-render the last run
+agent-skill regression my-skill  # did the latest run drop below the baseline?
 ```
 
 ### 1. Validate
@@ -251,15 +252,44 @@ conditions, cancelling out of the delta. For a true clean-room baseline set
 `ANTHROPIC_API_KEY`, since bare mode never reads your OAuth login. The default
 keeps the bundled skills and works with OAuth.
 
+### 4. Regression
+
+Each `test` writes a run record. `regression` compares the newest run against an
+earlier baseline — by default the most recent run whose skill content differs, so
+it answers "did my last edit make the skill worse?"
+
+```bash
+agent-skill regression my-skill
+```
+
+```
+With-skill success:  86%  ->  62%   (-24pp, p=0.021)
+--------------------------------------------------------
+x  REGRESSION — with-skill success dropped beyond run-to-run noise.
+```
+
+Crucially, it is judged by the same Fisher exact test as the benchmark, not by
+subtracting two scores. A drop from 100% to 80% on five runs prints
+`~ PASS (inconclusive)` with `p=1.000`, because one flipped run is exactly what
+noise produces — a naive point-vs-point check would have raised a false alarm.
+It exits `1` **only** on a conclusive drop, so a CI gate blocks a genuine
+regression without failing on the dice:
+
+```yaml
+- run: agent-skill test ./my-skill -n 10
+- run: agent-skill regression ./my-skill   # exit 1 blocks the merge
+```
+
 ## Status
 
-MVP, Claude Code only: `init`, `validate`, `test` (with `--dry-run`,
-`--estimate`, `--strict`), `report`. Tested on Linux/macOS/Windows across
+Claude Code only: `init`, `validate`, `test` (with `--dry-run`, `--estimate`,
+`--strict`), `report`, `regression`. Tested on Linux/macOS/Windows across
 Python 3.10–3.12; the test suite stubs the agent, so CI needs no API key.
 
-Deliberately not built yet: LLM-as-judge quality scoring, a `regression`
-command (the history file it needs is already being written), cross-agent
-`benchmark`, and `audit` for skill security.
+Deliberately not built yet: LLM-as-judge quality scoring, cross-agent
+`benchmark` / `compare`, and `audit` for skill security. These are held back on
+purpose — the differentiator is deterministic, statistically honest A/B testing,
+not breadth.
 
 ## License
 

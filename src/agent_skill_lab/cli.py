@@ -1,4 +1,4 @@
-"""Command line entry point: agent-skill {init,validate,test,report}."""
+"""Command line entry point: agent-skill {init,validate,test,report,regression}."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import __version__, reporter, scaffold, storage
+from . import __version__, regression, reporter, scaffold, storage
 from .config import ConfigError, load_skill, load_suite
 from .runner import AgentError, check_agent_ready, dry_run, estimate, run_suite
 from .scoring import Summary, summarise
@@ -152,6 +152,23 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_regression(args: argparse.Namespace) -> int:
+    try:
+        result = regression.compare(
+            Path(args.path),
+            baseline=Path(args.baseline) if args.baseline else None,
+            current=Path(args.current) if args.current else None,
+        )
+    except regression.RegressionError as exc:
+        _out(f"REGRESSION: {exc}")
+        return 1
+
+    _out(regression.render(result))
+    # Exit 1 only on a real, conclusive regression, so CI blocks a genuine drop
+    # without failing on noise.
+    return 1 if result.is_regression else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agent-skill",
@@ -194,6 +211,15 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("path", nargs="?", default=".", help="skill directory")
     report.add_argument("--history", action="store_true", help="also list previous invocations")
     report.set_defaults(func=cmd_report)
+
+    reg = subparsers.add_parser(
+        "regression",
+        help="compare the latest run against an earlier baseline (exit 1 on a conclusive drop)",
+    )
+    reg.add_argument("path", nargs="?", default=".", help="skill directory")
+    reg.add_argument("--baseline", help="baseline run JSON (default: newest earlier run with different skill content)")
+    reg.add_argument("--current", help="current run JSON (default: newest run)")
+    reg.set_defaults(func=cmd_regression)
 
     return parser
 

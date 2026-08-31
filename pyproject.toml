@@ -1,6 +1,6 @@
 [project]
 name = "agent-skill-lab"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reproducible testing, benchmarking, and regression testing for Agent Skills."
 readme = "README.md"
 requires-python = ">=3.10"

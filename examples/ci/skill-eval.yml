@@ -44,6 +44,14 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: agent-skill test ./my-skill -n 5 | tee report.txt
 
+      # Blocks the merge only on a statistically conclusive drop in with-skill
+      # success versus the committed baseline run — not on run-to-run noise.
+      # Commit a blessed run file under my-skill/.agent-skill/runs/ as the
+      # baseline (the runs/ dir is gitignored by default; force-add the one you
+      # bless with `git add -f`).
+      - name: Regression gate
+        run: agent-skill regression ./my-skill
+
       - name: Comment the report on the PR
         if: always()
         uses: actions/github-script@v7
