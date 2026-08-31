@@ -1,6 +1,6 @@
 [project]
 name = "agent-crucible"
-version = "0.4.1"
+version = "0.4.2"
 description = "Reproducible testing, benchmarking, and regression testing for Agent Skills."
 readme = "README.md"
 requires-python = ">=3.10"
