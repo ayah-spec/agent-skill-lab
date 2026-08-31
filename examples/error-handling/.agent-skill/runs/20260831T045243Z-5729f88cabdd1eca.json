@@ -1,0 +1,753 @@
+{
+  "timestamp": "20260831T045243Z",
+  "skill": "error-handling",
+  "fingerprint": "5729f88cabdd1eca",
+  "model": "claude-sonnet-4-5-20250929",
+  "environment": {
+    "tool_version": "0.3.0",
+    "model": "claude-sonnet-4-5-20250929",
+    "agent": "claude-code",
+    "agent_version": "2.1.251 (Claude Code)",
+    "repeats_per_condition": 10,
+    "skill_fingerprint": "5729f88cabdd1eca",
+    "suite_fingerprint": "412e3b1cf351fb67",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "os": "Windows",
+    "executable": "C:\\Users\\elfan\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
+  },
+  "summary": {
+    "n_per_condition": 10,
+    "n_tasks": 1,
+    "confidence": "HIGH",
+    "without": {
+      "success": 0.0,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 177726.2,
+      "duration_ms": 35076.4,
+      "cost_usd": 0.14547017
+    },
+    "with_skill": {
+      "success": 0.5,
+      "assertion_score": 0.8333333333333334,
+      "tokens": 193155.0,
+      "duration_ms": 38176.3,
+      "cost_usd": 0.15351874999999998
+    },
+    "stdev": {
+      "success": {
+        "without": 0.0,
+        "with": 0.5270462766947299
+      },
+      "assertion_score": {
+        "without": 0.0,
+        "with": 0.17568209223157666
+      },
+      "tokens": {
+        "without": 610.5305161178359,
+        "with": 24835.85464158175
+      },
+      "duration_ms": {
+        "without": 3284.573681113984,
+        "with": 4602.912436707872
+      },
+      "cost_usd": {
+        "without": 0.003352774485258435,
+        "with": 0.00865368311019456
+      }
+    },
+    "deltas": {
+      "success": {
+        "metric": "success",
+        "without_mean": 0.0,
+        "with_mean": 0.5,
+        "absolute": 0.5,
+        "relative_pct": null,
+        "ci_low": 0.2,
+        "ci_high": 0.8,
+        "conclusive": true,
+        "improved": true,
+        "p_value": 0.032507739938080496
+      },
+      "assertion_score": {
+        "metric": "assertion_score",
+        "without_mean": 0.6666666666666666,
+        "with_mean": 0.8333333333333334,
+        "absolute": 0.16666666666666674,
+        "relative_pct": 25.00000000000001,
+        "ci_low": 0.06666666666666665,
+        "ci_high": 0.2666666666666667,
+        "conclusive": true,
+        "improved": true,
+        "p_value": null
+      },
+      "tokens": {
+        "metric": "tokens",
+        "without_mean": 177726.2,
+        "with_mean": 193155.0,
+        "absolute": 15428.799999999988,
+        "relative_pct": 8.681218638557505,
+        "ci_low": 1754.3000000000175,
+        "ci_high": 32612.79999999999,
+        "conclusive": true,
+        "improved": false,
+        "p_value": null
+      },
+      "duration_ms": {
+        "metric": "duration_ms",
+        "without_mean": 35076.4,
+        "with_mean": 38176.3,
+        "absolute": 3099.9000000000015,
+        "relative_pct": 8.837565998791213,
+        "ci_low": -179.79999999999563,
+        "ci_high": 6331.899999999994,
+        "conclusive": false,
+        "improved": false,
+        "p_value": null
+      },
+      "cost_usd": {
+        "metric": "cost_usd",
+        "without_mean": 0.14547017,
+        "with_mean": 0.15351874999999998,
+        "absolute": 0.008048579999999972,
+        "relative_pct": 5.53280442306486,
+        "ci_low": 0.0030963599999999925,
+        "ci_high": 0.014140730000000018,
+        "conclusive": true,
+        "improved": false,
+        "p_value": null
+      }
+    },
+    "per_task": {
+      "task-001": {
+        "without_success": 0.0,
+        "with_success": 0.5,
+        "without_tokens": 177726.2,
+        "with_tokens": 193155.0
+      }
+    },
+    "agent_errors": 0
+  },
+  "runs": [
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 1,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 176683,
+      "input_tokens": 42,
+      "output_tokens": 1090,
+      "cost_usd": 0.1396658,
+      "duration_ms": 29849,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 1,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 180446,
+      "input_tokens": 44,
+      "output_tokens": 1681,
+      "cost_usd": 0.15480089999999996,
+      "duration_ms": 41983,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 2,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 177735,
+      "input_tokens": 42,
+      "output_tokens": 1440,
+      "cost_usd": 0.14586809999999995,
+      "duration_ms": 36042,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 2,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 250411,
+      "input_tokens": 58,
+      "output_tokens": 1479,
+      "cost_usd": 0.17353639999999998,
+      "duration_ms": 41467,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 3,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 176805,
+      "input_tokens": 42,
+      "output_tokens": 1100,
+      "cost_usd": 0.140123,
+      "duration_ms": 32466,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 3,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 179955,
+      "input_tokens": 43,
+      "output_tokens": 1516,
+      "cost_usd": 0.1514103,
+      "duration_ms": 41699,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 4,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 177769,
+      "input_tokens": 42,
+      "output_tokens": 1431,
+      "cost_usd": 0.14680049999999997,
+      "duration_ms": 34501,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 4,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 212630,
+      "input_tokens": 50,
+      "output_tokens": 1213,
+      "cost_usd": 0.15364190000000003,
+      "duration_ms": 34043,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 5,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 178454,
+      "input_tokens": 42,
+      "output_tokens": 1581,
+      "cost_usd": 0.1504593,
+      "duration_ms": 36560,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 5,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 179427,
+      "input_tokens": 42,
+      "output_tokens": 1382,
+      "cost_usd": 0.1494504,
+      "duration_ms": 35072,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 6,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 177785,
+      "input_tokens": 42,
+      "output_tokens": 1348,
+      "cost_usd": 0.1455332,
+      "duration_ms": 34131,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 6,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 177733,
+      "input_tokens": 42,
+      "output_tokens": 1365,
+      "cost_usd": 0.1456022,
+      "duration_ms": 33221,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 7,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 178315,
+      "input_tokens": 42,
+      "output_tokens": 1504,
+      "cost_usd": 0.1488233,
+      "duration_ms": 41384,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 7,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 215306,
+      "input_tokens": 51,
+      "output_tokens": 1564,
+      "cost_usd": 0.1630442,
+      "duration_ms": 41128,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 8,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 177718,
+      "input_tokens": 42,
+      "output_tokens": 1429,
+      "cost_usd": 0.1460483,
+      "duration_ms": 38638,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 8,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 179336,
+      "input_tokens": 44,
+      "output_tokens": 1355,
+      "cost_usd": 0.1480676,
+      "duration_ms": 45071,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 9,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 178439,
+      "input_tokens": 42,
+      "output_tokens": 1297,
+      "cost_usd": 0.1461311,
+      "duration_ms": 34531,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 9,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 178002,
+      "input_tokens": 42,
+      "output_tokens": 1390,
+      "cost_usd": 0.1467059,
+      "duration_ms": 31673,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 10,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 177559,
+      "input_tokens": 42,
+      "output_tokens": 1355,
+      "cost_usd": 0.1452491,
+      "duration_ms": 32662,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 10,
+      "success": false,
+      "assertion_score": 0.6666666666666666,
+      "tokens": 178304,
+      "input_tokens": 42,
+      "output_tokens": 1528,
+      "cost_usd": 0.1489277,
+      "duration_ms": 36406,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/calc.py ~ /raise CalcError\\([^)]*code=/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_calc.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

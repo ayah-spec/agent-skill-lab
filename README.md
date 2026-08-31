@@ -10,6 +10,10 @@ It runs the same task twice — once with a baseline agent, once with the skill
 installed — repeats that N times, checks the results with deterministic
 assertions, and reports the difference with a confidence interval attached.
 
+**Real results are in [BENCHMARK.md](BENCHMARK.md)** — including a skill that only
+becomes conclusive at N=10, two skills with no measurable effect, and an honest
+surprise about what trigger detection can and cannot see.
+
 ```
                     Without       With
 Task success            50%       100%
@@ -313,9 +317,17 @@ agent-skill trigger my-skill
 
 Detection is deterministic, not an LLM judging "was it probably used": the run
 uses `--output-format stream-json`, and a trigger is a `Skill` tool-use event for
-this skill in the stream. This is the direct measurement of a finding from the
-live runs — *availability is not invocation* — and it is what separates "the
-skill works" from "the skill is used at the right time".
+this skill in the stream.
+
+**Scope, learned from real runs (see [BENCHMARK.md](BENCHMARK.md)):** this
+measures *explicit `Skill`-tool invocation*. That is the right signal for skills
+designed to be invoked as a procedure. But Claude Code activates a simple
+*convention* skill by putting it in context, not by making the model call the
+Skill tool — so such a skill can measurably change behaviour (proven by the A/B
+test) while its explicit-invocation rate is zero. Read trigger recall as a lower
+bound on influence, not as "the skill did nothing"; the A/B test is what measures
+influence. The false-positive side is still meaningful: a skill firing on
+unrelated prompts is a real defect this catches.
 
 ## Real results
 

@@ -129,6 +129,7 @@ def run(
     cases: list[TriggerCase],
     agent: AgentConfig,
     *,
+    seed_fixture: Path | None = None,
     parallel: int = 2,
     on_event: Callable[[str], None] = lambda _m: None,
 ) -> TriggerReport:
@@ -136,6 +137,12 @@ def run(
     # One workspace with the skill installed; every case is read-only w.r.t. it.
     workdir = workroot / "ws"
     workdir.mkdir(parents=True)
+    # Seed the task fixture so prompts that reference real files (e.g. "add
+    # error handling to src/calc.py") resolve. Without it the agent cannot act
+    # on the file and never reaches for the skill — a false negative caused by
+    # the harness, not the skill.
+    if seed_fixture and seed_fixture.is_dir():
+        shutil.copytree(seed_fixture, workdir, dirs_exist_ok=True)
     _copy_skill(skill, workdir)
 
     def work(case: TriggerCase) -> TriggerOutcome:

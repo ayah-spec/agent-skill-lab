@@ -204,8 +204,12 @@ def cmd_trigger(args: argparse.Namespace) -> int:
     _out(f"Model:  {suite.agent.model}")
     _out(f"Plan:   {len(cases)} trigger case(s), 1 agent run each. Spends real tokens.")
     _out()
+    seed = next((t.fixture for t in suite.tasks if t.fixture), None)
     try:
-        report = trigger.run(suite.skill, cases, suite.agent, parallel=suite.parallel, on_event=_out)
+        report = trigger.run(
+            suite.skill, cases, suite.agent,
+            seed_fixture=seed, parallel=suite.parallel, on_event=_out,
+        )
     except AgentError as exc:
         _out(f"\nAGENT ERROR: {exc}")
         return 2

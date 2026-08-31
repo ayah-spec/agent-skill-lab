@@ -19,3 +19,7 @@ skills-lock.json
 
 # build artifacts
 dist/
+
+# local benchmark scratch (raw run records are committed under examples/)
+bench_logs/
+run_*.sh

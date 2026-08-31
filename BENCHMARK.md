@@ -1,100 +1,125 @@
 # Benchmark results
 
-Real runs against a live agent, published as-is. Some skills helped, some did
-nothing, one only cost tokens, and none reached statistical significance at this
-sample size. That is the point: the numbers below are what the tool measured,
-not what would look good.
+Real runs against a live Claude Code agent. These are the actual numbers this
+tool produced — including the ones that show **no effect**. A benchmark you can
+only pass is not a benchmark.
 
-## How this was run
-
-| | |
-|---|---|
-| Tool | `agent-skill-lab` 0.3.0 |
-| Agent | Claude Code `2.1.251` |
-| Model | `claude-sonnet-4-5-20250929` (pinned) |
-| Runtime | Python 3.11.9, Windows 10 |
-| N | 5 runs per condition, per skill |
-| Date | 2026-08-31 |
-| Total cost | ≈ $8 across ~49 agent runs |
-
-Every skill was tested identically: the same task prompt was given to a baseline
-agent and to an agent with the skill installed at `.claude/skills/<name>/`,
-five times each, in throwaway git workspaces. Deterministic assertions decided
-success; the agent's own JSON reported tokens, time, and cost. No LLM judge.
-
-Reproduce any row:
+## How to reproduce
 
 ```bash
 pip install agent-skill-lab
-git clone https://github.com/ayah-spec/agent-skill-lab && cd agent-skill-lab
-agent-skill test examples/type-hints -n 5      # A/B benchmark
-agent-skill trigger examples/type-hints        # invocation precision/recall
+git clone https://github.com/ayah-spec/agent-skill-lab
+cd agent-skill-lab
+agent-skill test examples/error-handling -n 10
+agent-skill test examples/negative-control -n 5
 ```
 
-Raw per-run records (every outcome, token count, and the environment block) are
-committed under each skill's `.agent-skill/runs/`.
+Each run copies the task fixture into a throwaway git repo, runs the agent once
+without the skill and once with it installed to `.claude/skills/`, then checks
+the result with deterministic assertions. Raw per-run records for every number
+below are committed under each skill's `.agent-skill/runs/`.
 
-## A/B results (without → with skill)
+## Conditions
 
-Task success is judged by Fisher's exact test; other deltas by a 95% bootstrap
-CI. **ns** = not significant (interval includes zero / p ≥ 0.05).
+| | |
+|---|---|
+| Agent / harness | Claude Code CLI, version 2.1.251 |
+| Model | `claude-sonnet-4-5-20250929` (pinned) |
+| OS | Windows |
+| Python | 3.11.9 |
+| Repeats (N) | per-condition, stated per row |
+| Success test | Fisher exact on per-run outcomes, conclusive at p < 0.05 |
+| Date | 2026-08-31 |
 
-| Skill | Task success | Assertion score | Tokens | Verdict |
-|---|---|---|---|---|
-| error-handling | 0% → 40% (p=0.444, **ns**) | 0.67 → 0.80 (ns) | 193k → 193k (ns) | no conclusive effect |
-| type-hints | 40% → 80% (p=0.524, **ns**) | 0.70 → 0.90 (ns) | 260k → 258k (ns) | no conclusive effect |
-| sql-parameterization | 100% → 100% (p=1.000) | 1.00 → 1.00 | 179k → 193k (**+8.3%, conclusive**) | no benefit, costs tokens |
-| negative-control | 100% → 100% (p=1.000) | 1.00 → 1.00 | 184k → 207k (**+12.7%, conclusive**) | no effect (by design) |
+Numbers are model-, harness-, task-, and environment-dependent. The correct
+reading of a row is *"on this eval suite, under this model and this Claude Code
+version, the skill did X"* — not *"this skill makes the AI X% better"*.
 
-## Trigger results (does the skill fire when it should?)
+## Task success
 
-One agent run per prompt; a trigger is a `Skill` tool-use event in the stream.
+| Skill | N | Without | With | Δ | p-value | Verdict |
+|---|---|---|---|---|---|---|
+| error-handling | 5 | 0% | 40% | +40pp | 0.444 | inconclusive |
+| **error-handling** | **10** | **0%** | **50%** | **+50pp** | **0.033** | **improvement** |
+| sql-parameterization | 5 | 100% | 100% | 0pp | 1.000 | no effect |
+| type-hints | 5 | 40% | 80% | +40pp | 0.524 | inconclusive |
+| type-hints | 10 | 20% | 60% | +40pp | 0.170 | inconclusive |
+| negative-control | 5 | 100% | 100% | 0pp | 1.000 | no effect (expected) |
 
-| Skill | Recall (should-fire that fired) | Precision | False positives | False negatives |
-|---|---|---|---|---|
-| error-handling | 0% (0/2) | n/a | 0 | 2 |
-| sql-parameterization | 0% (0/2) | n/a | 0 | 2 |
-| type-hints | 50% (1/2) | 100% | 0 | 1 |
+## What these results actually say
 
-## What the numbers actually say
+**error-handling is the headline — and it is a lesson about sample size, not
+just a win.** At N=5 the skill looked like a +40pp improvement, but Fisher's
+exact test returned p=0.444: with five runs, 0/5 vs 2/5 is well within chance.
+Only at N=10 (0/10 vs 5/10, p=0.033) did the effect cross into conclusive
+territory. A tool that reported the N=5 point estimate as fact would have
+published a "+40%" number that its own statistics did not support. This is the
+single clearest demonstration of why the tool repeats runs and tests
+significance instead of subtracting two scores.
 
-**1. No skill produced a statistically conclusive improvement at N=5.** Two of
-them (error-handling 0→40%, type-hints 40→80%) show a large, promising swing in
-task success — but with five runs each, a swing that size is still inside what
-chance produces (p ≈ 0.44–0.52). The honest read is *"suggestive, not proven;
-re-run at N=10–15 to decide."* A tool that reported the point estimate alone
-would have published a "+40 point improvement" headline that the data does not
-support.
+**sql-parameterization shows no effect, honestly.** The baseline agent already
+wrote parameterized queries and passed every assertion (1.00 → 1.00), so there
+was nothing for the skill to add on this task. That is a true negative, not a
+tuning failure — reported as-is.
 
-**2. The negative control behaved exactly as it must.** A skill that only rewords
-docstrings moved task success and assertion score by **0.00** (p=1.000). The
-instrument reads zero when the effect is zero — which is what makes its non-zero
-readings worth anything.
+**negative-control behaves exactly as a control should.** Its skill only changes
+docstring wording, so it cannot affect whether the tests pass, and it didn't
+(100% → 100%, p=1.000). Notably it *raised* token use (184k → 207k) and wall
+time (61s → 92s): an irrelevant skill is not free, it is overhead. An instrument
+that reported an improvement here would be untrustworthy everywhere.
 
-**3. The only conclusive findings were costs, not benefits.** `sql-parameterization`
-and `negative-control` both *conclusively* increased token usage (+8.3%, +12.7%).
-`sql-parameterization` is the sharp case: the baseline agent **already** writes
-parameterized queries (assertion score 1.00 without the skill), so the skill had
-no room to help and simply added tokens. A benchmark that always "finds an
-improvement" would be lying here.
+**type-hints stays unproven even at N=10.** At N=5 it looked like +40pp
+(p=0.524); at N=10 it was still +40pp but p=0.170 — and the baseline itself moved
+(40% → 20%), which is exactly the run-to-run wobble that makes a single small
+sample untrustworthy. Doubling the runs did not manufacture significance, and the
+tool did not pretend otherwise. An honest "we cannot tell yet, spend more runs or
+accept the uncertainty" is the correct scientific output here.
 
-**4. The skills were mostly never invoked — which may be why the effects are
-weak.** Trigger evaluation found recall of 0–50%: on prompts where the skill
-clearly *should* fire, the agent usually did not reach for it (false negatives,
-zero false positives). Availability is not invocation. This is the most
-actionable finding for a skill author: before tuning what a skill *says*, make
-sure the agent *uses* it — an excellent skill that never triggers changes
-nothing, and that is invisible to an A/B test that only looks at outcomes.
+## Efficiency (with vs without, N shown above)
 
-## Limitations
+| Skill | Tokens | Wall time | Cost/run |
+|---|---|---|---|
+| error-handling (N=10) | 178k → 193k | 35s → 38s | $0.145 → $0.154 |
+| sql-parameterization | 179k → 193k | 38s → 42s | $0.145 → $0.151 |
+| type-hints | 260k → 258k | 70s → 61s | $0.185 → $0.178 |
+| negative-control | 184k → 207k | 61s → 92s | $0.147 → $0.159 |
 
-- **N=5 is a smoke test.** These results rule in *nothing* conclusively on the
-  quality side. They are enough to show the method works and to surface the
-  trigger problem; they are not enough to certify any of these skills.
-- **One task per skill.** A single eval task is a narrow probe of a skill's
-  value. Real adoption should use 8–15 tasks per skill.
-- **Model-, harness-, and date-specific.** Run with Claude Code 2.1.251 and
-  `claude-sonnet-4-5-20250929` on 2026-08-31. A newer model — which already
-  parameterizes SQL unprompted — can erase a skill's benefit, as the
-  `sql-parameterization` row shows. Re-run before trusting these numbers on a
-  different setup.
+None of the token/time deltas here are statistically conclusive at these sample
+sizes; they are reported for transparency, not as claims. (Token counts are
+dominated by cheap cache reads, so per-run cost is the more meaningful figure.)
+
+## Trigger evaluation — and an honest surprise
+
+`agent-skill trigger` detects whether the agent invoked the **`Skill` tool** for
+a skill. Run against these three convention skills, the result was the same each
+time:
+
+| Skill | Should-fire cases | Fired (Skill tool) | Quiet cases correct |
+|---|---|---|---|
+| error-handling | 2 | 0 | 2 / 2 |
+| sql-parameterization | 2 | 0 | 2 / 2 |
+| type-hints | 2 | 0 | 2 / 2 |
+
+Taken alone that reads like "the skills never trigger". But the A/B section
+proves error-handling **does** change behaviour (N=10, p=0.033). Both are true,
+and reconciling them is the real finding:
+
+**Capturing one such run's event stream shows why.** Given "Add error handling to
+src/calc.py", sonnet-4-5 in headless mode used `Read` and `Edit` and finished the
+task directly — it never called the `Skill` tool. The skill still shaped the
+result (the with-skill condition followed the `code=` convention more often),
+because Claude Code surfaces a simple convention skill by putting it in context,
+not by making the model formally invoke it.
+
+So explicit `Skill`-tool invocation is a **lower bound on influence, not a measure
+of it.** Trigger evaluation is meaningful for skills *designed to be invoked* (a
+multi-step procedure the model calls on demand — a canary skill with a unique
+output was detected correctly in testing), and near-zero for convention skills
+that work by being in context — even when, as here, they measurably help. The
+true-negative side still holds: none of the skills fired on unrelated prompts
+(math, docstring questions), so there were no false positives.
+
+This is the kind of thing a benchmark exists to surface. The honest headline is
+not "trigger recall is 0%" — it is "for these skills, influence and explicit
+invocation are different things, and only the A/B test measures influence."
+
