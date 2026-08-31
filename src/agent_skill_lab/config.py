@@ -126,6 +126,23 @@ class Suite:
     def state_dir(self) -> Path:
         return self.skill.dir / ".agent-skill"
 
+    def fingerprint(self) -> str:
+        """Content hash of the eval suite: prompts, assertions, fixtures.
+
+        Distinct from the skill fingerprint so a comparison knows when the
+        *eval* changed even though the skill did not — rewording a prompt can
+        flip a result without touching SKILL.md.
+        """
+        h = hashlib.sha256()
+        for task in sorted(self.tasks, key=lambda t: t.id):
+            h.update(task.path.read_bytes())
+            if task.fixture and task.fixture.is_dir():
+                for f in sorted(task.fixture.rglob("*")):
+                    if f.is_file():
+                        h.update(f.relative_to(task.fixture).as_posix().encode())
+                        h.update(f.read_bytes())
+        return h.hexdigest()[:16]
+
 
 def parse_frontmatter(raw: str) -> tuple[dict[str, Any], str]:
     match = FRONTMATTER_RE.match(raw.lstrip("﻿"))

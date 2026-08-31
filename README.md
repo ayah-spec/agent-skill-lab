@@ -280,6 +280,38 @@ regression without failing on the dice:
 - run: agent-skill regression ./my-skill   # exit 1 blocks the merge
 ```
 
+## Reproducibility
+
+Every `test` writes a full run record to `.agent-skill/runs/*.json` — not just
+the summary, but every per-run outcome, and an `environment` block capturing what
+the numbers depend on: tool version, agent (`claude`) version, model, OS,
+Python version, and separate fingerprints for the **skill** and the **eval
+suite**. The suite fingerprint exists because a result can flip when you reword a
+prompt without touching `SKILL.md`; comparing across a changed suite fingerprint
+is comparing two different experiments. `agent-skill report` prints the
+environment block so a reader knows the conditions.
+
+## Limitations
+
+Read these before quoting any number from this tool.
+
+- **Results are model-, harness-, task-, and environment-dependent.** A correct
+  claim is *"on this eval suite, under this model and Claude Code version, the
+  skill raised task success by N percentage points"* — **not** *"this skill makes
+  the AI N% better"*. The run record stores exactly those conditions so the
+  scoped claim is the easy one to make.
+- **A benchmark is only as good as its eval suite.** The tool measures whether
+  the agent satisfied *your* assertions on *your* tasks. A weak or unrepresentative
+  suite produces a confident, meaningless number. `--dry-run` guards against
+  assertions that pass on the untouched fixture; nothing guards against tasks that
+  don't represent real use.
+- **Cost.** Each run is a real agent session spending real tokens. `N tasks × N
+  repeats × 2 conditions` is not free the way a unit test is; `--estimate` prints
+  the projected spend before you commit.
+- **Small N is a smoke test, not evidence.** Below ~5 runs per condition the tool
+  labels the result `LOW` confidence and refuses to call effects conclusive, on
+  purpose.
+
 ## Status
 
 Claude Code only: `init`, `validate`, `test` (with `--dry-run`, `--estimate`,

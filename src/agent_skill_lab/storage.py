@@ -36,6 +36,7 @@ def save_run(
     model: str,
     results: list[RunResult],
     summary: Summary,
+    environment: dict | None = None,
 ) -> Path:
     target = runs_dir(skill_dir)
     target.mkdir(parents=True, exist_ok=True)
@@ -46,6 +47,7 @@ def save_run(
         "skill": skill_name,
         "fingerprint": fingerprint,
         "model": model,
+        "environment": environment or {},
         "summary": summary.to_dict(),
         "runs": [r.to_dict() for r in results],
     }

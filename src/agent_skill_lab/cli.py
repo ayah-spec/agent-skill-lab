@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import __version__, regression, reporter, scaffold, storage
+from . import __version__, environment, regression, reporter, scaffold, storage
 from .config import ConfigError, load_skill, load_suite
 from .runner import AgentError, check_agent_ready, dry_run, estimate, run_suite
 from .scoring import Summary, summarise
@@ -90,6 +90,12 @@ def cmd_test(args: argparse.Namespace) -> int:
         return 130
 
     summary = summarise(results)
+    env = environment.collect(
+        model=suite.agent.model,
+        repeats=suite.repeats,
+        skill_fingerprint=suite.skill.fingerprint(),
+        suite_fingerprint=suite.fingerprint(),
+    )
     path = storage.save_run(
         skill_dir,
         skill_name=suite.skill.name,
@@ -97,6 +103,7 @@ def cmd_test(args: argparse.Namespace) -> int:
         model=suite.agent.model,
         results=results,
         summary=summary,
+        environment=env,
     )
 
     _out(
@@ -136,6 +143,14 @@ def cmd_report(args: argparse.Namespace) -> int:
             fingerprint=record["fingerprint"],
         )
     )
+
+    env = record.get("environment") or {}
+    if env:
+        _out("ENVIRONMENT  (what these numbers depend on)")
+        for key in ("tool_version", "agent_version", "python", "platform", "suite_fingerprint"):
+            if env.get(key):
+                _out(f"  {key:<18}{env[key]}")
+        _out()
 
     history = storage.load_history(skill_dir)
     if len(history) > 1 and args.history:
