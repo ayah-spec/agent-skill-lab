@@ -1,0 +1,1 @@
+{"timestamp": "20260831T034530Z", "fingerprint": "451e5bfcf15706cd", "model": "claude-sonnet-4-5-20250929", "n_per_condition": 5, "n_tasks": 1, "without_success": 1.0, "with_success": 1.0, "without_tokens": 178508.4, "with_tokens": 193385.2, "cost_per_run": 0.14811746, "secs_per_run": 39.8056, "run_file": "20260831T034530Z-451e5bfcf15706cd.json"}

@@ -317,6 +317,26 @@ this skill in the stream. This is the direct measurement of a finding from the
 live runs — *availability is not invocation* — and it is what separates "the
 skill works" from "the skill is used at the right time".
 
+## Real results
+
+Four skills were run against a live agent (Claude Code, `claude-sonnet-4-5`,
+N=5). The full write-up with methodology and raw data is in
+[BENCHMARK.md](BENCHMARK.md); the short version:
+
+- **No skill reached statistical significance on task success at N=5.** Two
+  showed promising but inconclusive swings (0→40%, 40→80%, both p≈0.5); the tool
+  reported them as inconclusive rather than publishing the point estimate.
+- **The negative control read exactly zero** (0.00 delta, p=1.000) — the
+  instrument does not manufacture improvements.
+- **The only conclusive deltas were token *costs*** — including a skill whose
+  advice the baseline agent already followed, so it added tokens and nothing else.
+- **Trigger recall was 0–50%**: the skills often were not invoked even when
+  clearly relevant, which likely explains the weak outcome effects. Availability
+  is not invocation.
+
+This is the intended behaviour: run it on your own skill and it will tell you the
+truth, including "no effect" or "costs more than it helps."
+
 ## Reproducibility
 
 Every `test` writes a full run record to `.agent-skill/runs/*.json` — not just

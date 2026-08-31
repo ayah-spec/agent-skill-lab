@@ -1,0 +1,493 @@
+{
+  "timestamp": "20260831T035159Z",
+  "skill": "type-hints",
+  "fingerprint": "d3a2310433f5c630",
+  "model": "claude-sonnet-4-5-20250929",
+  "environment": {
+    "tool_version": "0.1.0",
+    "model": "claude-sonnet-4-5-20250929",
+    "agent": "claude-code",
+    "agent_version": "2.1.251 (Claude Code)",
+    "repeats_per_condition": 5,
+    "skill_fingerprint": "d3a2310433f5c630",
+    "suite_fingerprint": "e59af6e795c41fa1",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "os": "Windows",
+    "executable": "C:\\Users\\elfan\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
+  },
+  "summary": {
+    "n_per_condition": 5,
+    "n_tasks": 1,
+    "confidence": "MEDIUM",
+    "without": {
+      "success": 0.4,
+      "assertion_score": 0.7,
+      "tokens": 260302.4,
+      "duration_ms": 70461.0,
+      "cost_usd": 0.18495064
+    },
+    "with_skill": {
+      "success": 0.8,
+      "assertion_score": 0.9,
+      "tokens": 257564.0,
+      "duration_ms": 61147.6,
+      "cost_usd": 0.17808576
+    },
+    "stdev": {
+      "success": {
+        "without": 0.5477225575051661,
+        "with": 0.4472135954999579
+      },
+      "assertion_score": {
+        "without": 0.27386127875258304,
+        "with": 0.22360679774997896
+      },
+      "tokens": {
+        "without": 31161.19838517126,
+        "with": 29931.68168513089
+      },
+      "duration_ms": {
+        "without": 29771.78055642625,
+        "with": 11361.491464592138
+      },
+      "cost_usd": {
+        "without": 0.015481613223046232,
+        "with": 0.011667238427451472
+      }
+    },
+    "deltas": {
+      "success": {
+        "metric": "success",
+        "without_mean": 0.4,
+        "with_mean": 0.8,
+        "absolute": 0.4,
+        "relative_pct": 100.0,
+        "ci_low": -0.2,
+        "ci_high": 1.0,
+        "conclusive": false,
+        "improved": true,
+        "p_value": 0.5238095238095237
+      },
+      "assertion_score": {
+        "metric": "assertion_score",
+        "without_mean": 0.7,
+        "with_mean": 0.9,
+        "absolute": 0.20000000000000007,
+        "relative_pct": 28.57142857142858,
+        "ci_low": -0.09999999999999998,
+        "ci_high": 0.5,
+        "conclusive": false,
+        "improved": true,
+        "p_value": null
+      },
+      "tokens": {
+        "metric": "tokens",
+        "without_mean": 260302.4,
+        "with_mean": 257564.0,
+        "absolute": -2738.399999999994,
+        "relative_pct": -1.0520072039289665,
+        "ci_low": -34111.00000000003,
+        "ci_high": 28426.20000000001,
+        "conclusive": false,
+        "improved": true,
+        "p_value": null
+      },
+      "duration_ms": {
+        "metric": "duration_ms",
+        "without_mean": 70461.0,
+        "with_mean": 61147.6,
+        "absolute": -9313.400000000001,
+        "relative_pct": -13.217808433033879,
+        "ci_low": -37134.6,
+        "ci_high": 12158.800000000003,
+        "conclusive": false,
+        "improved": true,
+        "p_value": null
+      },
+      "cost_usd": {
+        "metric": "cost_usd",
+        "without_mean": 0.18495064,
+        "with_mean": 0.17808576,
+        "absolute": -0.00686487999999999,
+        "relative_pct": -3.711736277311606,
+        "ci_low": -0.02202293999999999,
+        "ci_high": 0.0076129400000000125,
+        "conclusive": false,
+        "improved": true,
+        "p_value": null
+      }
+    },
+    "per_task": {
+      "task-001": {
+        "without_success": 0.4,
+        "with_success": 0.8,
+        "without_tokens": 260302.4,
+        "with_tokens": 257564.0
+      }
+    },
+    "agent_errors": 0
+  },
+  "runs": [
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 1,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 291882,
+      "input_tokens": 66,
+      "output_tokens": 2541,
+      "cost_usd": 0.2082696,
+      "duration_ms": 73878,
+      "num_turns": 12,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 1,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 287546,
+      "input_tokens": 66,
+      "output_tokens": 1721,
+      "cost_usd": 0.1902415,
+      "duration_ms": 57766,
+      "num_turns": 9,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 2,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 250149,
+      "input_tokens": 58,
+      "output_tokens": 1687,
+      "cost_usd": 0.1758006,
+      "duration_ms": 49647,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 2,
+      "success": false,
+      "assertion_score": 0.5,
+      "tokens": 250075,
+      "input_tokens": 58,
+      "output_tokens": 1553,
+      "cost_usd": 0.1733526,
+      "duration_ms": 48537,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 3,
+      "success": false,
+      "assertion_score": 0.5,
+      "tokens": 255501,
+      "input_tokens": 58,
+      "output_tokens": 1953,
+      "cost_usd": 0.18709479999999995,
+      "duration_ms": 55714,
+      "num_turns": 9,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 3,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 286066,
+      "input_tokens": 66,
+      "output_tokens": 1926,
+      "cost_usd": 0.19093710000000003,
+      "duration_ms": 72576,
+      "num_turns": 9,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 4,
+      "success": false,
+      "assertion_score": 0.5,
+      "tokens": 288201,
+      "input_tokens": 66,
+      "output_tokens": 1533,
+      "cost_usd": 0.186632,
+      "duration_ms": 120931,
+      "num_turns": 11,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 4,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 248129,
+      "input_tokens": 58,
+      "output_tokens": 1456,
+      "cost_usd": 0.1693016,
+      "duration_ms": 73550,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 5,
+      "success": false,
+      "assertion_score": 0.5,
+      "tokens": 215779,
+      "input_tokens": 50,
+      "output_tokens": 1753,
+      "cost_usd": 0.1669562,
+      "duration_ms": 52135,
+      "num_turns": 8,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": false,
+          "detail": "pattern not found"
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 5,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 216004,
+      "input_tokens": 50,
+      "output_tokens": 1705,
+      "cost_usd": 0.166596,
+      "duration_ms": 53309,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([^)]*\\)\\s*->/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/report.py ~ /def totals\\([a-zA-Z_][a-zA-Z0-9_]*\\s*:/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_report.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

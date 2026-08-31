@@ -1,0 +1,493 @@
+{
+  "timestamp": "20260831T034530Z",
+  "skill": "sql-parameterization",
+  "fingerprint": "451e5bfcf15706cd",
+  "model": "claude-sonnet-4-5-20250929",
+  "environment": {
+    "tool_version": "0.1.0",
+    "model": "claude-sonnet-4-5-20250929",
+    "agent": "claude-code",
+    "agent_version": "2.1.251 (Claude Code)",
+    "repeats_per_condition": 5,
+    "skill_fingerprint": "451e5bfcf15706cd",
+    "suite_fingerprint": "13f1b2df5b97ee4e",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "os": "Windows",
+    "executable": "C:\\Users\\elfan\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
+  },
+  "summary": {
+    "n_per_condition": 5,
+    "n_tasks": 1,
+    "confidence": "MEDIUM",
+    "without": {
+      "success": 1.0,
+      "assertion_score": 1.0,
+      "tokens": 178508.4,
+      "duration_ms": 38067.4,
+      "cost_usd": 0.1447805
+    },
+    "with_skill": {
+      "success": 1.0,
+      "assertion_score": 1.0,
+      "tokens": 193385.2,
+      "duration_ms": 41543.8,
+      "cost_usd": 0.15145442
+    },
+    "stdev": {
+      "success": {
+        "without": 0.0,
+        "with": 0.0
+      },
+      "assertion_score": {
+        "without": 0.0,
+        "with": 0.0
+      },
+      "tokens": {
+        "without": 644.599332919295,
+        "with": 19975.5162060959
+      },
+      "duration_ms": {
+        "without": 3921.6278890277185,
+        "with": 4317.202647548525
+      },
+      "cost_usd": {
+        "without": 0.002661877321553355,
+        "with": 0.008440089151010199
+      }
+    },
+    "deltas": {
+      "success": {
+        "metric": "success",
+        "without_mean": 1.0,
+        "with_mean": 1.0,
+        "absolute": 0.0,
+        "relative_pct": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "conclusive": false,
+        "improved": false,
+        "p_value": 1.0
+      },
+      "assertion_score": {
+        "metric": "assertion_score",
+        "without_mean": 1.0,
+        "with_mean": 1.0,
+        "absolute": 0.0,
+        "relative_pct": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "conclusive": false,
+        "improved": false,
+        "p_value": null
+      },
+      "tokens": {
+        "metric": "tokens",
+        "without_mean": 178508.4,
+        "with_mean": 193385.2,
+        "absolute": 14876.800000000017,
+        "relative_pct": 8.333949550833472,
+        "ci_low": 67.0,
+        "ci_high": 29739.0,
+        "conclusive": true,
+        "improved": false,
+        "p_value": null
+      },
+      "duration_ms": {
+        "metric": "duration_ms",
+        "without_mean": 38067.4,
+        "with_mean": 41543.8,
+        "absolute": 3476.4000000000015,
+        "relative_pct": 9.13222337222926,
+        "ci_low": -1270.5999999999985,
+        "ci_high": 7817.5999999999985,
+        "conclusive": false,
+        "improved": false,
+        "p_value": null
+      },
+      "cost_usd": {
+        "metric": "cost_usd",
+        "without_mean": 0.1447805,
+        "with_mean": 0.15145442,
+        "absolute": 0.00667392,
+        "relative_pct": 4.609681552419007,
+        "ci_low": -0.0001666200000000062,
+        "ci_high": 0.013338359999999994,
+        "conclusive": false,
+        "improved": false,
+        "p_value": null
+      }
+    },
+    "per_task": {
+      "task-001": {
+        "without_success": 1.0,
+        "with_success": 1.0,
+        "without_tokens": 178508.4,
+        "with_tokens": 193385.2
+      }
+    },
+    "agent_errors": 0
+  },
+  "runs": [
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 1,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 178201,
+      "input_tokens": 42,
+      "output_tokens": 1156,
+      "cost_usd": 0.1442609,
+      "duration_ms": 37695,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 1,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 214919,
+      "input_tokens": 50,
+      "output_tokens": 1314,
+      "cost_usd": 0.15963829999999998,
+      "duration_ms": 43920,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 2,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 178206,
+      "input_tokens": 42,
+      "output_tokens": 1121,
+      "cost_usd": 0.14291,
+      "duration_ms": 35353,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 2,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 215574,
+      "input_tokens": 50,
+      "output_tokens": 1291,
+      "cost_usd": 0.16022060000000002,
+      "duration_ms": 42548,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 3,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 179597,
+      "input_tokens": 42,
+      "output_tokens": 1329,
+      "cost_usd": 0.14942870000000003,
+      "duration_ms": 43320,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 3,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 180125,
+      "input_tokens": 42,
+      "output_tokens": 1452,
+      "cost_usd": 0.1508423,
+      "duration_ms": 45363,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 4,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 178566,
+      "input_tokens": 42,
+      "output_tokens": 1151,
+      "cost_usd": 0.14410879999999998,
+      "duration_ms": 33515,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 4,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 177818,
+      "input_tokens": 42,
+      "output_tokens": 1122,
+      "cost_usd": 0.1413776,
+      "duration_ms": 34243,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 5,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 177972,
+      "input_tokens": 42,
+      "output_tokens": 1142,
+      "cost_usd": 0.1431941,
+      "duration_ms": 40454,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 5,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 178490,
+      "input_tokens": 42,
+      "output_tokens": 1243,
+      "cost_usd": 0.1451933,
+      "duration_ms": 41645,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_contains: src/db.py ~ /execute\\(\\s*[\"'][^\"']*\\?[^\"']*[\"']\\s*,/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_contains: src/db.py ~ /(f[\"'][^\"']*SELECT|SELECT[^\"']*[\"']\\s*[+%]|\\.format\\()/",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "label": "file_unchanged: tests/test_db.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

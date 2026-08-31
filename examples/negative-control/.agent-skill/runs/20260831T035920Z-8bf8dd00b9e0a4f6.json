@@ -1,0 +1,393 @@
+{
+  "timestamp": "20260831T035920Z",
+  "skill": "negative-control",
+  "fingerprint": "8bf8dd00b9e0a4f6",
+  "model": "claude-sonnet-4-5-20250929",
+  "environment": {
+    "tool_version": "0.1.0",
+    "model": "claude-sonnet-4-5-20250929",
+    "agent": "claude-code",
+    "agent_version": "2.1.251 (Claude Code)",
+    "repeats_per_condition": 5,
+    "skill_fingerprint": "8bf8dd00b9e0a4f6",
+    "suite_fingerprint": "3bd87b8d5f60cb56",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "os": "Windows",
+    "executable": "C:\\Users\\elfan\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
+  },
+  "summary": {
+    "n_per_condition": 5,
+    "n_tasks": 1,
+    "confidence": "MEDIUM",
+    "without": {
+      "success": 1.0,
+      "assertion_score": 1.0,
+      "tokens": 183738.4,
+      "duration_ms": 60758.6,
+      "cost_usd": 0.14683166
+    },
+    "with_skill": {
+      "success": 1.0,
+      "assertion_score": 1.0,
+      "tokens": 207152.2,
+      "duration_ms": 91700.8,
+      "cost_usd": 0.1594455
+    },
+    "stdev": {
+      "success": {
+        "without": 0.0,
+        "with": 0.0
+      },
+      "assertion_score": {
+        "without": 0.0,
+        "with": 0.0
+      },
+      "tokens": {
+        "without": 18689.58999817813,
+        "with": 16027.399405393253
+      },
+      "duration_ms": {
+        "without": 22035.338045966077,
+        "with": 49696.81589096026
+      },
+      "cost_usd": {
+        "without": 0.013347175510309296,
+        "with": 0.007057859884908461
+      }
+    },
+    "deltas": {
+      "success": {
+        "metric": "success",
+        "without_mean": 1.0,
+        "with_mean": 1.0,
+        "absolute": 0.0,
+        "relative_pct": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "conclusive": false,
+        "improved": false,
+        "p_value": 1.0
+      },
+      "assertion_score": {
+        "metric": "assertion_score",
+        "without_mean": 1.0,
+        "with_mean": 1.0,
+        "absolute": 0.0,
+        "relative_pct": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "conclusive": false,
+        "improved": false,
+        "p_value": null
+      },
+      "tokens": {
+        "metric": "tokens",
+        "without_mean": 183738.4,
+        "with_mean": 207152.2,
+        "absolute": 23413.800000000017,
+        "relative_pct": 12.743008538226096,
+        "ci_low": 890.7999999999884,
+        "ci_high": 40135.80000000002,
+        "conclusive": true,
+        "improved": false,
+        "p_value": null
+      },
+      "duration_ms": {
+        "metric": "duration_ms",
+        "without_mean": 60758.6,
+        "with_mean": 91700.8,
+        "absolute": 30942.200000000004,
+        "relative_pct": 50.92645320991597,
+        "ci_low": -11485.199999999997,
+        "ci_high": 71887.20000000001,
+        "conclusive": false,
+        "improved": false,
+        "p_value": null
+      },
+      "cost_usd": {
+        "metric": "cost_usd",
+        "without_mean": 0.14683166,
+        "with_mean": 0.1594455,
+        "absolute": 0.012613839999999987,
+        "relative_pct": 8.590681328536357,
+        "ci_low": -1.1000000000038757e-05,
+        "ci_high": 0.023893239999999982,
+        "conclusive": false,
+        "improved": false,
+        "p_value": null
+      }
+    },
+    "per_task": {
+      "task-001": {
+        "without_success": 1.0,
+        "with_success": 1.0,
+        "without_tokens": 183738.4,
+        "with_tokens": 207152.2
+      }
+    },
+    "agent_errors": 0
+  },
+  "runs": [
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 1,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 172722,
+      "input_tokens": 42,
+      "output_tokens": 1226,
+      "cost_usd": 0.13645190000000001,
+      "duration_ms": 95291,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 1,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 210008,
+      "input_tokens": 50,
+      "output_tokens": 1507,
+      "cost_usd": 0.15642409999999998,
+      "duration_ms": 110864,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 2,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 178284,
+      "input_tokens": 42,
+      "output_tokens": 1224,
+      "cost_usd": 0.14723960000000003,
+      "duration_ms": 51298,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 2,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 215539,
+      "input_tokens": 50,
+      "output_tokens": 1609,
+      "cost_usd": 0.1662461,
+      "duration_ms": 147074,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 3,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 172732,
+      "input_tokens": 42,
+      "output_tokens": 1024,
+      "cost_usd": 0.1345343,
+      "duration_ms": 44374,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 3,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 217079,
+      "input_tokens": 50,
+      "output_tokens": 1425,
+      "cost_usd": 0.16477419999999998,
+      "duration_ms": 121782,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 4,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 216809,
+      "input_tokens": 50,
+      "output_tokens": 1633,
+      "cost_usd": 0.16810280000000002,
+      "duration_ms": 69720,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 4,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 214265,
+      "input_tokens": 50,
+      "output_tokens": 1466,
+      "cost_usd": 0.1609745,
+      "duration_ms": 45239,
+      "num_turns": 7,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": false,
+      "repeat": 5,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 178145,
+      "input_tokens": 42,
+      "output_tokens": 1412,
+      "cost_usd": 0.1478297,
+      "duration_ms": 43110,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "task_id": "task-001",
+      "with_skill": true,
+      "repeat": 5,
+      "success": true,
+      "assertion_score": 1.0,
+      "tokens": 178870,
+      "input_tokens": 42,
+      "output_tokens": 1451,
+      "cost_usd": 0.14880859999999999,
+      "duration_ms": 33545,
+      "num_turns": 6,
+      "agent_error": null,
+      "assertion_details": [
+        {
+          "label": "command: python -m pytest -q",
+          "passed": true,
+          "detail": "exit 0 (expected 0)"
+        },
+        {
+          "label": "file_unchanged: tests/test_seq.py",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}
