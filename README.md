@@ -1,44 +1,48 @@
 # Agent Crucible
 
-**A statistically rigorous A/B testing tool for measuring whether Agent Skills
-actually improve task outcomes.** Deterministic assertions first, repeated runs,
-a corrected statistical comparison, and cost-per-success — for Claude Code.
+### Does your `SKILL.md` actually help Claude — or does it just feel like it does?
 
-A `SKILL.md` is a prompt you ship to other people. This tool answers the only
-question that matters about one: **does it actually make the agent better, or
-does it just feel like it does?**
+Agent Crucible runs the same task **with and without your skill**, repeats it N
+times, and tells you whether the difference is a real effect or just run-to-run
+noise. Deterministic checks, a corrected statistical test, cost-per-success — for
+Claude Code.
 
-It runs the same task twice — once with a baseline agent, once with the skill
-installed — repeats that N times, checks the results with deterministic
-assertions, and reports the difference with a confidence interval attached.
+```bash
+pip install agent-crucible
+crucible test ./my-skill
+```
 
-**Real results are in [BENCHMARK.md](BENCHMARK.md)** — including a skill that only
-becomes conclusive at N=10, two skills with no measurable effect, and an honest
-surprise about what trigger detection can and cannot see.
+Real output, from a real skill in this repo (`examples/error-handling`, N=10):
 
 ```
-                    Without       With
-Task success            50%       100%
-Assertion score        0.83       1.00
-Tokens                8,700      7,100
-Time                     55s        41s
+CRUCIBLE REPORT
+                      Without       With
+Task success               0%        50%
+Assertion score          0.67       0.83
+Cost                  $0.1455    $0.1535
 
-IMPACT   (95% bootstrap CI on the delta)
-
+PRIMARY OUTCOME   (decides the verdict)
   Task success        +50.0pp   [+20.0, +80.0]   p=0.033
-~ Tokens              -23.0%    [-41.2%, +2.1%]
 
-CONFIDENCE  MEDIUM  (N=5 per condition)
-~ marks a delta not distinguishable from run-to-run noise.
-
-PER TASK  (success rate)
-
-task-001                  0%       100%
-task-002                100%       100%
+VERDICT
+  + Skill improves task success beyond run-to-run noise (p=0.033).
 ```
 
-The per-task breakdown matters: an aggregate `+50pp` driven entirely by one
-task is a different finding from one spread across all of them.
+That same skill looked like **+40pp at N=5 — but p=0.44, inconclusive.** It only
+became conclusive at N=10. A tool that reported the point estimate would have
+published a "+40%" its own statistics don't support. Closing that gap is the
+whole reason this exists.
+
+**Full results — including skills that turned out to do nothing —
+[BENCHMARK.md](BENCHMARK.md).**  ·  New here? [Write a good eval suite](docs/writing-good-evals.md).
+
+## Why this exists
+
+A `SKILL.md` is a prompt you ship to other people, and "it seems better" is not
+evidence. Agent Crucible runs the same task once with a baseline agent and once
+with the skill installed, repeats that N times, checks the result with
+deterministic assertions, and reports the difference with a significance test and
+a confidence interval — so you can tell a real improvement from a lucky sample.
 
 ## Install
 
@@ -440,6 +444,12 @@ bolting these into it would dilute exactly that. They belong in optional layers:
 So "why no Gemini / no security scan?" has a straight answer: this tool measures,
 rigorously, whether a skill improves task outcomes on Claude Code. That is the
 whole promise, and it keeps it.
+
+## Contributing
+
+The easiest way in is to **contribute an eval** — you don't need to touch the
+statistics engine, and every good task makes the tool more trustworthy. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
