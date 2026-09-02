@@ -408,7 +408,13 @@ Read these before quoting any number from this tool.
   the projected spend before you commit.
 - **Small N is a smoke test, not evidence.** Below ~5 runs per condition the tool
   labels the result `LOW` confidence and refuses to call effects conclusive, on
-  purpose.
+  purpose. `--estimate` prints a power-vs-cost table so you pick N from the effect
+  size you expect: N=5 can only detect near-total effects (≥80pp even in the best
+  case), N=10 reaches ~50pp, ~20 reaches ~25pp.
+- **The suite is your responsibility.** The tool proves a skill changed an
+  outcome; it cannot know the tasks represent real use. See
+  [docs/writing-good-evals.md](docs/writing-good-evals.md) — the honest limit of
+  the whole approach, and how to work within it.
 
 ## Status
 

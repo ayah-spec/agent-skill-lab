@@ -15,6 +15,7 @@ from agent_crucible.scoring import (
     ALPHA,
     fisher_exact,
     holm_bonferroni,
+    min_detectable_effect,
     permutation_p_value,
     summarise,
 )
@@ -76,6 +77,26 @@ def test_holm_makes_a_borderline_secondary_nonsignificant():
     # A raw p=0.03 that would pass alone fails once corrected among 5.
     adj = holm_bonferroni({"a": 0.03, "b": 0.04, "c": 0.04, "d": 0.05, "e": 0.06})
     assert adj["a"] > ALPHA
+
+
+# --- Minimum detectable effect (power) --------------------------------------
+
+def test_mde_pinned_values():
+    # These drive the --estimate power table and must not drift.
+    assert min_detectable_effect(3) is None    # 0/3 vs 3/3 is only p=0.10
+    assert min_detectable_effect(5) == 80.0     # needs 0/5 vs 4/5
+    assert min_detectable_effect(10) == 50.0    # 0/10 vs 5/10, p=0.033
+    assert min_detectable_effect(20) == 25.0
+
+
+def test_mde_is_consistent_with_fisher():
+    # Whatever MDE claims, that split must actually be significant and one step
+    # smaller must not be.
+    n = 10
+    mde = min_detectable_effect(n)
+    k = round(mde / 100 * n)
+    assert fisher_exact(0, n, k, n - k) < ALPHA
+    assert fisher_exact(0, n, k - 1, n - (k - 1)) >= ALPHA
 
 
 # --- Permutation test --------------------------------------------------------

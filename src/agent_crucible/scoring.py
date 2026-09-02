@@ -181,6 +181,23 @@ def fisher_exact(success_a: int, fail_a: int, success_b: int, fail_b: int) -> fl
     return min(1.0, total)
 
 
+def min_detectable_effect(n_per_condition: int, *, alpha: float = ALPHA) -> float | None:
+    """Best-case minimum detectable effect for task success, in percentage points.
+
+    The smallest treatment success rate that clears Fisher's exact test at
+    `alpha` given the most favourable baseline (0 successes). It is a floor: even
+    with a spotless baseline you cannot call an effect smaller than this
+    conclusive at this N. Returns None if even complete separation (0/n vs n/n)
+    is not significant — which is why very small N cannot prove anything.
+    """
+    if n_per_condition < 1:
+        return None
+    for k in range(1, n_per_condition + 1):
+        if fisher_exact(0, n_per_condition, k, n_per_condition - k) < alpha:
+            return k / n_per_condition * 100.0
+    return None
+
+
 def confidence_label(n_per_condition: int) -> str:
     if n_per_condition < 5:
         return "LOW"

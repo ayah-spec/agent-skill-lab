@@ -192,6 +192,29 @@ def render_estimate(est: dict, *, model: str) -> str:
     else:
         lines.append("No history yet - this is a coarse prior and may be off by 2-3x.")
         lines.append("Run once, then estimates use your real numbers.")
+
+    power = est.get("power")
+    if power:
+        lines.extend(["", "POWER vs COST   (per-condition N)", ""])
+        lines.append(f"  {'N':>4}{'cost':>16}{'min detectable effect':>26}")
+        for p in power:
+            cost = f"~${p['cost_low']:.2f}-${p['cost_high']:.2f}"
+            if p["mde_pp"] is None:
+                mde = "cannot prove anything"
+            else:
+                mde = f">= {p['mde_pp']:.0f}pp (best case)"
+            star = "  <- configured" if p["n"] == est.get("configured_n") else ""
+            lines.append(f"  {p['n']:>4}{cost:>16}{mde:>26}{star}")
+        lines.append("")
+        lines.append(
+            f"  Recommended N >= {est['recommended_n']}: the cheapest N that can call a "
+            "moderate effect (<=40pp) conclusive."
+        )
+        lines.append(
+            "  'Best case' assumes a clean baseline; a noisier baseline needs a larger effect "
+            "or a larger N."
+        )
+
     lines.append("")
     lines.append("These are real tokens on a real agent. Nothing has run yet.")
     return "\n".join(lines)

@@ -358,6 +358,28 @@ def estimate(suite: Suite) -> dict:
     low_secs = per_run_secs * 0.6 * total_runs / concurrency
     high_secs = per_run_secs * 1.5 * total_runs / concurrency
 
+    # Power vs cost: at each candidate N, what is the smallest task-success
+    # effect this experiment could ever call conclusive, and what will it cost?
+    # This is what actually decides N — a cheap N that can only detect a
+    # near-total effect is a waste if you expect a moderate one.
+    from .scoring import min_detectable_effect
+
+    per_run_cost_low = (prior_cost_per_run * 0.7) if have_history else 0.05
+    per_run_cost_high = (prior_cost_per_run * 1.5) if have_history else 0.40
+    candidates = sorted({5, 10, 20, suite.repeats})
+    power = []
+    for n in candidates:
+        runs = len(suite.tasks) * n * 2
+        power.append({
+            "n": n,
+            "cost_low": per_run_cost_low * runs,
+            "cost_high": per_run_cost_high * runs,
+            "mde_pp": min_detectable_effect(n),  # None if N can prove nothing
+        })
+
+    # Recommend the cheapest N that can detect a moderate effect (<=40pp).
+    recommended = next((p["n"] for p in power if p["mde_pp"] is not None and p["mde_pp"] <= 40), 20)
+
     return {
         "total_runs": total_runs,
         "have_history": have_history,
@@ -365,6 +387,9 @@ def estimate(suite: Suite) -> dict:
         "cost_high": high_cost,
         "secs_low": low_secs,
         "secs_high": high_secs,
+        "power": power,
+        "recommended_n": recommended,
+        "configured_n": suite.repeats,
     }
 
 
