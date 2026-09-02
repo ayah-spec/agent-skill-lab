@@ -1,0 +1,66 @@
+name: Benchmark / eval request
+description: Propose a skill + eval for Agent Crucible to measure. You don't need to run it yourself.
+title: "[eval] "
+labels: ["eval", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping grow the evaluation corpus. The most useful contribution
+        here is a **task a skill should help with, plus deterministic checks** for
+        whether the agent did it. You do not need to run the real benchmark — a
+        maintainer can. See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) and
+        [docs/writing-good-evals.md](../blob/main/docs/writing-good-evals.md).
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      description: Which skill should be tested? Link to the SKILL.md or repo if it's public.
+      placeholder: "e.g. a TDD skill, or https://github.com/user/my-skill"
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: What should the skill improve?
+      description: The specific behaviour you expect the skill to change — the thing worth measuring.
+      placeholder: "e.g. the agent writes a failing test first, then the implementation."
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task(s)
+      description: One or more concrete tasks a baseline agent might get wrong and the skill should help with. Real cases beat invented ones.
+      placeholder: |
+        - Fix the failing tests in src/ without editing the tests.
+        - Add a new endpoint following the project's error-handling convention.
+    validations:
+      required: true
+  - type: textarea
+    id: assertions
+    attributes:
+      label: How would you check it deterministically?
+      description: What command / file check tells you it worked AND was done the right way? Mix an outcome check with a manner check.
+      placeholder: |
+        - command: `pytest -q` exits 0
+        - file_contains: src/api.py matches `raise .*code=`
+        - file_unchanged: tests/  (anti-gaming guard)
+    validations:
+      required: true
+  - type: dropdown
+    id: ran_it
+    attributes:
+      label: Did you run it with Crucible?
+      options:
+        - "No — just proposing the eval"
+        - "Yes — I'll attach the .crucible/runs/*.json"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Sanity checks (if you have the CLI)
+      options:
+        - label: "`crucible validate` passes"
+        - label: "`crucible test --dry-run` does not flag a measuring assertion as [TRIVIAL]"

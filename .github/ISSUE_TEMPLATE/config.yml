@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to write a good eval
+    url: https://github.com/ayah-spec/agent-crucible/blob/main/docs/writing-good-evals.md
+    about: What makes an eval task representative, and how to size N before spending tokens.
