@@ -121,6 +121,7 @@ class Suite:
     repeats: int
     parallel: int
     tasks: list[Task]
+    groups: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def state_dir(self) -> Path:
@@ -219,6 +220,7 @@ def load_suite(
     repeats: int | None = None,
     model: str | None = None,
     only_tasks: list[str] | None = None,
+    group: str | None = None,
 ) -> Suite:
     skill = load_skill(skill_dir)
     evals_dir = skill.dir / "evals"
@@ -252,6 +254,19 @@ def load_suite(
         raise ConfigError("task file not found: " + ", ".join(p.name for p in missing))
 
     tasks = [load_task(p, evals_dir) for p in task_paths]
+
+    # Held-out groups: `groups: {development: [task-001], holdout: [task-002]}`.
+    # Iterate a skill on the development group, then confirm the effect survives
+    # on the holdout group it was never tuned against.
+    groups = {str(k): [str(x) for x in (v or [])] for k, v in (config.get("groups") or {}).items()}
+    if group:
+        if group not in groups:
+            raise ConfigError(
+                f"unknown group '{group}'. Defined groups: "
+                + (", ".join(sorted(groups)) or "(none)")
+            )
+        only_tasks = groups[group]
+
     if only_tasks:
         wanted = set(only_tasks)
         tasks = [t for t in tasks if t.id in wanted]
@@ -268,6 +283,7 @@ def load_suite(
         repeats=int(repeats or run_cfg.get("repeats", 5)),
         parallel=int(run_cfg.get("parallel", 2)),
         tasks=tasks,
+        groups=groups,
     )
 
 

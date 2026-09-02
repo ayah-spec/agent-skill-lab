@@ -53,7 +53,10 @@ def cmd_test(args: argparse.Namespace) -> int:
         repeats=args.repeats,
         model=args.model,
         only_tasks=args.task or None,
+        group=args.group,
     )
+    if args.group:
+        _out(f"Group:  {args.group}  ({len(suite.tasks)} task(s))")
 
     if args.dry_run:
         _out(reporter.render_dry_run(dry_run(suite)))
@@ -130,10 +133,21 @@ def cmd_report(args: argparse.Namespace) -> int:
         _out(f"No recorded runs in {storage.runs_dir(skill_dir)}. Run `crucible test` first.")
         return 1
 
-    summary = Summary(**{**record["summary"], "deltas": {}})
-    from .scoring import Delta  # local import keeps the module import graph flat
+    from dataclasses import fields
 
-    summary.deltas = {k: Delta(**v) for k, v in record["summary"]["deltas"].items()}
+    from .scoring import Delta
+
+    # Tolerate records written by older versions (before the metric-tier fields).
+    summary_fields = {f.name for f in fields(Summary)}
+    delta_fields = {f.name for f in fields(Delta)}
+    saved = record["summary"]
+
+    summary = Summary(**{k: v for k, v in saved.items() if k in summary_fields and k != "deltas"})
+    summary.deltas = {}
+    for name, v in saved["deltas"].items():
+        data = {"tier": "primary" if name == "success" else "secondary", "adjusted_p": None}
+        data.update({k: val for k, val in v.items() if k in delta_fields})
+        summary.deltas[name] = Delta(**data)
 
     _out(
         reporter.render_summary(
@@ -248,6 +262,7 @@ def build_parser() -> argparse.ArgumentParser:
     test.add_argument("-n", "--repeats", type=int, help="runs per condition per task")
     test.add_argument("--model", help="override the model from evals.yaml")
     test.add_argument("--task", action="append", help="only run this task id (repeatable)")
+    test.add_argument("--group", help="only run tasks in this group from evals.yaml (e.g. development, holdout)")
     test.add_argument(
         "--dry-run",
         action="store_true",

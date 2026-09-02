@@ -46,6 +46,14 @@ run:
   # claim anything.
   repeats: 5
   parallel: 2
+
+# Optional held-out groups. Iterate the skill against `development`, then
+# confirm the effect survives on `holdout` — a set you never tuned against —
+# with `crucible test --group holdout`. Guards against overfitting the skill to
+# its own eval suite.
+# groups:
+#   development: [task-001, task-002]
+#   holdout: [task-003]
 """
 
 TASK_YAML = """id: task-001

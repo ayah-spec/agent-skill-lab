@@ -1,6 +1,8 @@
 # Agent Crucible
 
-Reproducible A/B testing for Agent Skills.
+**A statistically rigorous A/B testing tool for measuring whether Agent Skills
+actually improve task outcomes.** Deterministic assertions first, repeated runs,
+a corrected statistical comparison, and cost-per-success — for Claude Code.
 
 A `SKILL.md` is a prompt you ship to other people. This tool answers the only
 question that matters about one: **does it actually make the agent better, or
@@ -166,20 +168,47 @@ non-deterministic; the same prompt gives different token counts and sometimes
 different outcomes. A single number invites false regression alarms. Anything
 not separable from noise is printed with `~` and called inconclusive.
 
-**Task success is judged by Fisher's exact test, not by the bootstrap.** This
-was not the original design — it was forced by testing the tool against a
-deliberately noisy stub agent with a weak 60%-vs-50% effect. The percentile
-bootstrap called that a *conclusive regression* on the first attempt: five
-Bernoulli samples per condition is exactly the regime where it is
-anti-conservative. Fisher's exact test on the 2×2 outcome table has no such
-problem at small N, and still detects a real effect at N=5 (0/5 vs 5/5 gives
-p=0.008). Continuous metrics keep the bootstrap interval, at 95% to match the
-same 0.05 threshold.
+**One primary metric decides the verdict; the rest are secondary.** The report
+is split on purpose. **Task success** is the single pre-registered primary
+outcome — it alone drives the verdict and the CI gate, judged by Fisher's exact
+test (p<0.05). Everything else (assertion score, tokens, time, cost) is
+**secondary**: reported, but never the thing that passes or fails a run.
 
-**Secondary metrics are not corrected for multiple comparisons.** Five metrics
-per report at a 5% threshold means roughly one report in seven contains a
-secondary claim that is not real. The report says so out loud when it makes one
-below N=10, rather than letting you believe all five numbers equally.
+**Task success uses Fisher's exact test, not the bootstrap.** This was forced by
+testing the tool against a deliberately noisy stub with a weak 60%-vs-50%
+effect: the percentile bootstrap called that a *conclusive regression* on the
+first try, because five Bernoulli samples per condition is exactly where it is
+anti-conservative. Fisher's exact test on the 2×2 table has no such problem, and
+still detects a real effect at N=5 (0/5 vs 5/5 gives p=0.008).
+
+**Secondary metrics are Holm-Bonferroni corrected.** Testing four secondary
+metrics at 0.05 each inflates the false-positive rate — roughly one report in
+seven would carry a bogus secondary claim. Each secondary metric gets a
+permutation p-value, Holm-corrected across the family; a secondary claim is only
+made on the adjusted p. The verdict never rests on them regardless. (The tool's
+own maths — Fisher, Holm, permutation, cost-per-success — is pinned to known
+values in `tests/test_statistics.py`, so the evaluator is itself under test.)
+
+**Cost-per-success, not just success.** A higher success rate bought with much
+more spend is not obviously a win. The report shows cost, tokens, and time *per
+successful task* for each condition, so a skill that lifts success 10% while
+tripling cost-per-success is visible as the trade it is. It stays secondary —
+different users weight cost differently.
+
+**Held-out evaluation.** Iterating skill → benchmark → skill overfits the skill
+to its own eval suite. Define task groups in `evals.yaml` and confirm the effect
+on a set you never tuned against:
+
+```yaml
+groups:
+  development: [task-001, task-002]
+  holdout: [task-003]
+```
+
+```bash
+crucible test my-skill --group development   # iterate here
+crucible test my-skill --group holdout       # confirm here, untouched
+```
 
 **Confidence is labelled by sample size.** N<5 is `LOW` and says so in the
 verdict. The tool will not pretend five runs are evidence — at N=1 it reports
@@ -387,10 +416,24 @@ Claude Code only: `init`, `validate`, `test` (with `--dry-run`, `--estimate`,
 `--strict`), `report`, `regression`, `trigger`. Tested on Linux/macOS/Windows
 across Python 3.10–3.12; the test suite stubs the agent, so CI needs no API key.
 
-Deliberately not built yet: LLM-as-judge quality scoring, cross-agent
-`benchmark` / `compare`, and `audit` for skill security. These are held back on
-purpose — the differentiator is deterministic, statistically honest A/B testing,
-not breadth.
+### Roadmap — as separate layers, not core
+
+These are deliberately **not** in core, and not because they're unimportant. The
+differentiator is a small, deterministic, statistically honest A/B engine;
+bolting these into it would dilute exactly that. They belong in optional layers:
+
+- **Cross-agent** (`crucible compare` across Claude Code / Codex / Gemini) — the
+  biggest future expansion, but it needs an agent-adapter abstraction, transcript
+  normalization, and cross-agent comparability. A project of its own.
+- **Semantic / LLM-judge scoring** — a *secondary* signal layered on top of the
+  deterministic core, never replacing it. Core stays: task → agent → assertions
+  → statistics.
+- **Security evaluation** (secret leakage, filesystem/network boundaries,
+  dangerous commands) — valuable as a separate `crucible-security` extension.
+
+So "why no Gemini / no security scan?" has a straight answer: this tool measures,
+rigorously, whether a skill improves task outcomes on Claude Code. That is the
+whole promise, and it keeps it.
 
 ## License
 

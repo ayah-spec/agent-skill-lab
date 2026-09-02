@@ -2,8 +2,15 @@
 
 LLM runs are noisy: the same prompt twice gives different token counts, timings,
 and sometimes different outcomes. Reporting a single number invites false
-regression alarms, so every delta here carries a bootstrap confidence interval
-and a confidence label derived from the actual sample size.
+regression alarms, so every delta carries an uncertainty estimate.
+
+Two tiers, on purpose:
+  - PRIMARY (task success) decides the verdict and the CI gate. One
+    pre-registered question, judged by Fisher's exact test.
+  - SECONDARY (assertion score, tokens, time, cost) are reported with
+    Holm-Bonferroni-corrected p-values. Testing several metrics at 0.05 each
+    inflates the false-positive rate; Holm controls the family-wise error so a
+    "conclusive" secondary claim means something.
 """
 
 from __future__ import annotations
@@ -15,11 +22,12 @@ from math import comb
 
 from .runner import RunResult
 
-METRICS = ("success", "assertion_score", "tokens", "duration_ms", "cost_usd")
+PRIMARY = "success"
+SECONDARY = ("assertion_score", "tokens", "duration_ms", "cost_usd")
+METRICS = (PRIMARY, *SECONDARY)
 
 # Lower is better for these; the verdict flips sign accordingly.
 LOWER_IS_BETTER = {"tokens", "duration_ms", "cost_usd"}
-
 
 ALPHA = 0.05
 
@@ -27,6 +35,7 @@ ALPHA = 0.05
 @dataclass
 class Delta:
     metric: str
+    tier: str
     without_mean: float
     with_mean: float
     absolute: float
@@ -36,6 +45,7 @@ class Delta:
     conclusive: bool
     improved: bool
     p_value: float | None = None
+    adjusted_p: float | None = None  # Holm-adjusted, secondary metrics only
 
 
 @dataclass
@@ -48,6 +58,7 @@ class Summary:
     stdev: dict[str, dict[str, float]] = field(default_factory=dict)
     deltas: dict[str, Delta] = field(default_factory=dict)
     per_task: dict[str, dict] = field(default_factory=dict)
+    per_success: dict[str, dict] = field(default_factory=dict)
     agent_errors: int = 0
 
     def to_dict(self) -> dict:
@@ -77,11 +88,8 @@ def bootstrap_delta_ci(
     """Percentile CI for mean(treatment) - mean(baseline).
 
     Resampling makes no normality assumption, which matters because these
-    samples are tiny and the distributions are not Gaussian.
-
-    The level matches ALPHA on purpose: a 90% interval calls pure noise
-    "conclusive" one time in ten, which at five metrics per report means most
-    reports would contain a false claim.
+    samples are tiny and the distributions are not Gaussian. Reported for effect
+    size; significance is decided by the p-value tests below.
     """
     if len(baseline) < 2 or len(treatment) < 2:
         return (float("-inf"), float("inf"))
@@ -99,6 +107,55 @@ def bootstrap_delta_ci(
     return (low, high)
 
 
+def permutation_p_value(
+    baseline: list[float],
+    treatment: list[float],
+    *,
+    iterations: int = 5000,
+    seed: int = 99,
+) -> float:
+    """Two-sided permutation p-value for a difference in means.
+
+    Pool the two conditions, reshuffle the labels, and see how often a mean
+    difference at least as large as observed appears by chance. No distributional
+    assumption — the right tool for tiny, non-Gaussian samples of tokens/time.
+    """
+    n = len(baseline)
+    if n < 2 or len(treatment) < 2:
+        return 1.0
+    observed = abs(_mean(treatment) - _mean(baseline))
+    if observed == 0:
+        return 1.0
+    pool = baseline + treatment
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(iterations):
+        rng.shuffle(pool)
+        diff = abs(_mean(pool[n:]) - _mean(pool[:n]))
+        if diff >= observed - 1e-12:
+            at_least += 1
+    # +1 smoothing: a permutation test never reports p=0.
+    return (at_least + 1) / (iterations + 1)
+
+
+def holm_bonferroni(pvalues: dict[str, float]) -> dict[str, float]:
+    """Holm step-down adjustment. Controls the family-wise error rate.
+
+    Conservative and simple to explain: reject the smallest p only if it clears
+    alpha/m, the next only if it clears alpha/(m-1), and so on. Returned as
+    adjusted p-values so the caller can compare each against a single alpha.
+    """
+    items = sorted(pvalues.items(), key=lambda kv: kv[1])
+    m = len(items)
+    adjusted: dict[str, float] = {}
+    running = 0.0
+    for i, (name, p) in enumerate(items):
+        adj = min(1.0, (m - i) * p)
+        running = max(running, adj)  # enforce monotonic non-decreasing
+        adjusted[name] = running
+    return adjusted
+
+
 def _hypergeom_pmf(k: int, row1: int, row2: int, col1: int) -> float:
     return comb(row1, k) * comb(row2, col1 - k) / comb(row1 + row2, col1)
 
@@ -107,10 +164,8 @@ def fisher_exact(success_a: int, fail_a: int, success_b: int, fail_b: int) -> fl
     """Two-sided Fisher exact p-value for a 2x2 table of task outcomes.
 
     Success is Bernoulli and the samples here are tiny. Percentile bootstrap is
-    anti-conservative in exactly that regime - on 5 runs per condition it
-    happily reports a "conclusive" effect that is pure chance - so the pass/fail
-    verdict uses an exact test instead. The bootstrap interval is still shown,
-    because it communicates effect size, which a p-value does not.
+    anti-conservative in exactly that regime, so the primary pass/fail verdict
+    uses an exact test instead.
     """
     row1, row2 = success_a + fail_a, success_b + fail_b
     col1 = success_a + success_b
@@ -134,29 +189,27 @@ def confidence_label(n_per_condition: int) -> str:
     return "HIGH"
 
 
-def _delta(metric: str, baseline: list[float], treatment: list[float]) -> Delta:
+def _delta(metric: str, tier: str, baseline: list[float], treatment: list[float]) -> Delta:
     base_mean, treat_mean = _mean(baseline), _mean(treatment)
     absolute = treat_mean - base_mean
     relative = (absolute / base_mean * 100.0) if base_mean else None
     low, high = bootstrap_delta_ci(baseline, treatment)
 
-    p_value = None
-    if metric == "success":
-        successes_a = int(sum(baseline))
-        successes_b = int(sum(treatment))
+    if metric == PRIMARY:
+        successes_a, successes_b = int(sum(baseline)), int(sum(treatment))
         p_value = fisher_exact(
-            successes_a,
-            len(baseline) - successes_a,
-            successes_b,
-            len(treatment) - successes_b,
+            successes_a, len(baseline) - successes_a,
+            successes_b, len(treatment) - successes_b,
         )
-        conclusive = p_value < ALPHA
+        conclusive = p_value < ALPHA  # unadjusted: the single primary question
     else:
-        conclusive = low > 0 or high < 0
+        p_value = permutation_p_value(baseline, treatment)
+        conclusive = False  # decided after Holm correction across the family
 
     improved = absolute < 0 if metric in LOWER_IS_BETTER else absolute > 0
     return Delta(
         metric=metric,
+        tier=tier,
         without_mean=base_mean,
         with_mean=treat_mean,
         absolute=absolute,
@@ -167,6 +220,28 @@ def _delta(metric: str, baseline: list[float], treatment: list[float]) -> Delta:
         improved=improved,
         p_value=p_value,
     )
+
+
+def _per_success(runs: list[RunResult]) -> dict[str, float | None]:
+    """Cost/tokens/time per SUCCESSFUL task. A higher success rate bought with
+    disproportionately more spend is not obviously a win — this makes the trade
+    visible. None when nothing succeeded (the ratio is undefined)."""
+    n = len(runs)
+    successes = sum(1 for r in runs if r.success)
+    if n == 0:
+        return {"cost": None, "tokens": None, "seconds": None, "success_rate": 0.0}
+    rate = successes / n
+    if successes == 0:
+        return {"cost": None, "tokens": None, "seconds": None, "success_rate": 0.0}
+    cost_per_run = _mean([r.cost_usd for r in runs])
+    tokens_per_run = _mean([float(r.tokens) for r in runs])
+    secs_per_run = _mean([r.duration_ms / 1000.0 for r in runs])
+    return {
+        "cost": cost_per_run / rate,
+        "tokens": tokens_per_run / rate,
+        "seconds": secs_per_run / rate,
+        "success_rate": rate,
+    }
 
 
 def summarise(results: list[RunResult]) -> Summary:
@@ -183,6 +258,7 @@ def summarise(results: list[RunResult]) -> Summary:
     )
 
     for metric in METRICS:
+        tier = "primary" if metric == PRIMARY else "secondary"
         base_values = _values(without, metric)
         treat_values = _values(with_skill, metric)
         summary.without[metric] = _mean(base_values)
@@ -191,7 +267,20 @@ def summarise(results: list[RunResult]) -> Summary:
             "without": statistics.stdev(base_values) if len(base_values) > 1 else 0.0,
             "with": statistics.stdev(treat_values) if len(treat_values) > 1 else 0.0,
         }
-        summary.deltas[metric] = _delta(metric, base_values, treat_values)
+        summary.deltas[metric] = _delta(metric, tier, base_values, treat_values)
+
+    # Holm-correct the secondary family, then decide conclusiveness on the
+    # adjusted p-values so the report cannot make an uncorrected secondary claim.
+    raw = {m: summary.deltas[m].p_value for m in SECONDARY if summary.deltas[m].p_value is not None}
+    adjusted = holm_bonferroni(raw) if raw else {}
+    for metric, adj_p in adjusted.items():
+        summary.deltas[metric].adjusted_p = adj_p
+        summary.deltas[metric].conclusive = adj_p < ALPHA
+
+    summary.per_success = {
+        "without": _per_success(without),
+        "with": _per_success(with_skill),
+    }
 
     for task_id in task_ids:
         task_without = [r for r in without if r.task_id == task_id]
@@ -207,9 +296,10 @@ def summarise(results: list[RunResult]) -> Summary:
 
 
 def verdict_lines(summary: Summary) -> list[str]:
-    """Human-readable verdict. Never claims more than the sample supports."""
+    """Human-readable verdict. The verdict is decided by the PRIMARY metric only;
+    secondary metrics are reported but never drive the pass/fail."""
     lines: list[str] = []
-    success = summary.deltas.get("success")
+    success = summary.deltas.get(PRIMARY)
 
     if success is None or summary.n_per_condition == 0:
         return ["? No runs recorded."]
@@ -226,21 +316,32 @@ def verdict_lines(summary: Summary) -> list[str]:
             "is within what chance produces at this sample size."
         )
 
-    secondary_claims = 0
-    for metric, noun in (("tokens", "Token usage"), ("duration_ms", "Wall time")):
+    # Direction words differ by metric: assertion score is higher-is-better,
+    # tokens/time/cost are lower-is-better. "Improved" is the sign-correct word;
+    # spell out the raw direction so a reader is never confused.
+    directions = {
+        "assertion_score": ("higher", "lower"),
+        "tokens": ("reduced", "increased"),
+        "duration_ms": ("reduced", "increased"),
+        "cost_usd": ("reduced", "increased"),
+    }
+    nouns = {
+        "assertion_score": "Assertion score",
+        "tokens": "Token usage",
+        "duration_ms": "Wall time",
+        "cost_usd": "Cost",
+    }
+    for metric in SECONDARY:
         delta = summary.deltas[metric]
-        if delta.conclusive:
-            secondary_claims += 1
-            direction = "reduced" if delta.improved else "increased"
-            lines.append(f"{'+' if delta.improved else '-'} {noun} {direction}.")
-
-    if secondary_claims and summary.n_per_condition < 10:
-        # Several metrics are tested per report, so at a 5% threshold roughly one
-        # report in seven shows a secondary effect that is not real.
-        lines.append(
-            "! Secondary metrics are not corrected for multiple comparisons. "
-            "Confirm one at a higher N before acting on it."
-        )
+        # A secondary claim requires the Holm-adjusted p (older records lack it
+        # and cannot support a corrected claim).
+        if delta.conclusive and delta.adjusted_p is not None:
+            better, worse = directions[metric]
+            word = better if delta.improved else worse
+            lines.append(
+                f"{'+' if delta.improved else '-'} {nouns[metric]} {word} "
+                f"(Holm-adjusted p={delta.adjusted_p:.3f})."
+            )
 
     if summary.confidence == "LOW":
         lines.append(

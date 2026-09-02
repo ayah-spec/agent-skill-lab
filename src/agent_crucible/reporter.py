@@ -31,6 +31,18 @@ def _fmt_score(value: float) -> str:
     return f"{value:.2f}"
 
 
+def _cps(v: float | None) -> str:
+    return "n/a" if v is None else f"${v:.4f}"
+
+
+def _cpsi(v: float | None) -> str:
+    return "n/a" if v is None else f"{v:,.0f}"
+
+
+def _cpss(v: float | None) -> str:
+    return "n/a" if v is None else f"{v:.0f}s"
+
+
 def render_validation(report: Report, title: str) -> str:
     lines = [title, RULE]
     for check in report.checks:
@@ -87,39 +99,69 @@ def render_summary(
             _row(label, formatter(summary.without[metric]), formatter(summary.with_skill[metric]))
         )
 
-    lines.extend(["", RULE, "IMPACT   (95% bootstrap CI on the delta)", ""])
-
-    for metric, (label, _formatter) in fmt.items():
-        delta = summary.deltas[metric]
+    def value_ci(metric: str, delta) -> tuple[str, str]:
         bounded = math.isfinite(delta.ci_low) and math.isfinite(delta.ci_high)
-
         if metric == "success":
-            value = f"{delta.absolute * 100:+.1f}pp"
-            ci = f"[{delta.ci_low * 100:+.1f}, {delta.ci_high * 100:+.1f}]" if bounded else CI_UNKNOWN
-            if delta.p_value is not None:
-                ci += f"   p={delta.p_value:.3f}"
-        elif metric == "assertion_score":
-            value = f"{delta.absolute:+.2f}"
-            ci = f"[{delta.ci_low:+.2f}, {delta.ci_high:+.2f}]" if bounded else CI_UNKNOWN
-        elif delta.relative_pct is None:
-            # Baseline is zero, so a percentage change is undefined; showing one
-            # would be an invented number.
-            value = f"{delta.absolute:+.4g}"
-            ci = f"[{delta.ci_low:+.4g}, {delta.ci_high:+.4g}]" if bounded else CI_UNKNOWN
-        else:
-            base = delta.without_mean
-            value = f"{delta.relative_pct:+.1f}%"
-            ci = (
-                f"[{delta.ci_low / base * 100:+.1f}%, {delta.ci_high / base * 100:+.1f}%]"
-                if bounded
-                else CI_UNKNOWN
+            return (
+                f"{delta.absolute * 100:+.1f}pp",
+                f"[{delta.ci_low * 100:+.1f}, {delta.ci_high * 100:+.1f}]" if bounded else CI_UNKNOWN,
             )
-        lines.append(_delta_row(label, value, ci, delta.conclusive))
+        if metric == "assertion_score":
+            return (
+                f"{delta.absolute:+.2f}",
+                f"[{delta.ci_low:+.2f}, {delta.ci_high:+.2f}]" if bounded else CI_UNKNOWN,
+            )
+        if delta.relative_pct is None:
+            return (
+                f"{delta.absolute:+.4g}",
+                f"[{delta.ci_low:+.4g}, {delta.ci_high:+.4g}]" if bounded else CI_UNKNOWN,
+            )
+        base = delta.without_mean
+        return (
+            f"{delta.relative_pct:+.1f}%",
+            f"[{delta.ci_low / base * 100:+.1f}%, {delta.ci_high / base * 100:+.1f}%]" if bounded else CI_UNKNOWN,
+        )
+
+    # PRIMARY — the one pre-registered question that decides the verdict.
+    lines.extend(["", RULE, "PRIMARY OUTCOME   (decides the verdict)", ""])
+    d = summary.deltas["success"]
+    value, ci = value_ci("success", d)
+    p = f"   p={d.p_value:.3f}" if d.p_value is not None else ""
+    lines.append(_delta_row("Task success", value, ci + p, d.conclusive))
+
+    # SECONDARY — reported, Holm-corrected, never drives the pass/fail.
+    lines.extend(["", "SECONDARY OUTCOMES   (Holm-adjusted; not a gate)", ""])
+    for metric, (label, _f) in fmt.items():
+        if metric == "success":
+            continue
+        delta = summary.deltas[metric]
+        value, ci = value_ci(metric, delta)
+        adj = f"   adj.p={delta.adjusted_p:.3f}" if delta.adjusted_p is not None else "   (uncorrected)"
+        # A secondary metric counts as conclusive only via its Holm-adjusted p.
+        conclusive = delta.conclusive and delta.adjusted_p is not None
+        lines.append(_delta_row(label, value, ci + adj, conclusive))
+
+    # COST-EFFECTIVENESS — a higher success rate is not free.
+    ps = summary.per_success or {}
+    pw, pwith = ps.get("without") or {}, ps.get("with") or {}
+    if pw or pwith:
+        lines.extend(["", "COST-EFFECTIVENESS   (per successful task)", ""])
+
+        def per(v):
+            return "n/a" if v is None else v
+        lines.append(_row("", "Without", "With"))
+        if pw.get("cost") is not None or pwith.get("cost") is not None:
+            lines.append(_row("Cost/success", _cps(pw.get("cost")), _cps(pwith.get("cost"))))
+        if pw.get("tokens") is not None or pwith.get("tokens") is not None:
+            lines.append(_row("Tokens/success", _cpsi(pw.get("tokens")), _cpsi(pwith.get("tokens"))))
+        if pw.get("seconds") is not None or pwith.get("seconds") is not None:
+            lines.append(_row("Time/success", _cpss(pw.get("seconds")), _cpss(pwith.get("seconds"))))
+        lines.append("  (n/a means that condition solved nothing, so the ratio is undefined)")
 
     lines.append("")
     lines.append(f"CONFIDENCE  {summary.confidence}  (N={summary.n_per_condition} per condition)")
-    lines.append("~ marks a delta not distinguishable from run-to-run noise.")
-    lines.append("Task success is judged by Fisher exact test (p<0.05); the rest by the interval.")
+    lines.append("~ marks a delta not distinguishable from noise.")
+    lines.append("Primary (task success): Fisher exact, p<0.05. Secondary: permutation p, Holm-corrected.")
 
     if summary.per_task and summary.n_tasks > 1:
         lines.extend(["", RULE, "PER TASK  (success rate)", ""])
